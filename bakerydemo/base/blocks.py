@@ -1,3 +1,5 @@
+from django.utils.html import format_html_join
+
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.embeds.blocks import EmbedBlock
 from wagtail.blocks import (
@@ -65,3 +67,10 @@ class BaseStreamBlock(StreamBlock):
         help_text='Insert an embed URL e.g https://www.youtube.com/embed/SGJFWirQ3ks',
         icon="fa-s15",
         template="blocks/embed_block.html")
+
+    def render_basic(self, value, context=None):
+        # Wagtail 6+는 감싸개에 `w-block-<이름>` 클래스를 더한다. 화면을 원본과 같게(D-3) 원본 마크업으로 그린다.
+        return format_html_join(
+            "\n", '<div class="block-{1}">{0}</div>',
+            [(child.render(context=context), child.block_type) for child in value],
+        )

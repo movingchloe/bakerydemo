@@ -90,6 +90,23 @@ def _clean_cache():
 
 
 @pytest.fixture(autouse=True)
+def _clean_media():
+    """롤백은 파일을 되돌리지 않는다 → 테스트가 만든 미디어 파일(렌디션 · 업로드)을 지워 다음 테스트가 같은 상태에서
+    시작하게 한다. 그러지 않으면 같은 렌디션을 다시 만들 때 저장소가 무작위 꼬리(_abc1234)를 붙인다.
+    (2026-12-10 사람 승인, REVIEW_LOG 4단계)"""
+    import os
+    root = settings.MEDIA_ROOT
+
+    def files():
+        return {os.path.join(d, n) for d, _, names in os.walk(root) for n in names}
+
+    before = files()
+    yield
+    for path in files() - before:
+        os.remove(path)
+
+
+@pytest.fixture(autouse=True)
 def mailbox():
     mail.outbox = []
     return mail.outbox
