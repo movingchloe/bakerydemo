@@ -1,6 +1,8 @@
 from __future__ import unicode_literals
 
+from django import forms
 from django.db import models
+from django.forms.boundfield import BoundField
 
 from modelcluster.fields import ParentalKey
 from modelcluster.models import ClusterableModel
@@ -14,6 +16,7 @@ from wagtail.admin.panels import (
 )
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Collection, Page
+from wagtail.contrib.forms.forms import FormBuilder
 from wagtail.contrib.forms.models import AbstractEmailForm, AbstractFormField
 from wagtail.search import index
 from wagtail.snippets.models import register_snippet
@@ -337,7 +340,30 @@ class FormField(AbstractFormField):
     page = ParentalKey('FormPage', related_name='form_fields', on_delete=models.CASCADE)
 
 
+class OriginalMarkupBoundField(BoundField):
+    """Django 5+는 도움말이 있는 필드에 aria-describedby를 붙인다. 문의 폼 화면을 원본과 같게(D-3) 붙이지 않는다."""
+
+    @property
+    def aria_describedby(self):
+        return None
+
+
+class ContactFormBuilder(FormBuilder):
+    """문의 폼 마크업을 원본(Django 4.0 · Wagtail 2.16)과 같게 만드는 FormBuilder."""
+
+    def create_email_field(self, field, options):
+        # Django 4.1+ EmailField의 기본 max_length=320이 maxlength 속성을 더한다 → 원본처럼 길이 제한 없음
+        options.setdefault("max_length", None)
+        return forms.EmailField(**options)
+
+    def get_form_class(self):
+        form_class = super().get_form_class()
+        form_class.bound_field_class = OriginalMarkupBoundField
+        return form_class
+
+
 class FormPage(AbstractEmailForm):
+    form_builder = ContactFormBuilder
     image = models.ForeignKey(
         'wagtailimages.Image',
         null=True,
