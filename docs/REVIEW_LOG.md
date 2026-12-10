@@ -129,3 +129,58 @@
 
 ### 다음
 - 다음 단계 진입: 가능 → 3단계 새 판 설치 · 기동(브랜치 `modernize/upgrade`)
+
+## 2026-12-10 3단계 새 판 설치 · 기동 — 시작
+- 시작 ref: `dc229dd`(태그 `baseline-tests`), 브랜치 `modernize/upgrade`
+- 선행 조건: [x] 2단계 완료 [x] 키트 Python 3.12.16
+- 계획한 변경: `requirements/base.txt` · `.venv-new` · import 경로 · 패널 · modeladmin · 검색어 기록 위치 · 설정 · 새 마이그레이션
+- 작업 전 영향 분석: 의존성 · 설정 · 마이그레이션 = 공통 소스 → 전체 실행
+
+## 2026-12-10 3단계 새 판 설치 · 기동 — 결과: 완료
+결론: Python 3.12.16 · Django 6.0.11 · Wagtail 8.1에서 앱이 뜨고 `check`를 통과하며, 원본 DB 복사본이 데이터 손실 없이 이관된다. 전체 회귀는 통과 179 · 실패 17(모두 4단계 대상).
+
+### 판 조합(uv로 풀림 확인)
+`requirements/base.txt`: Django 6.0.11 · wagtail 8.1 · wagtail-modeladmin 2.5.0 · wagtailfontawesome 1.2.1 · django-debug-toolbar 8.0.0 · django-dotenv 1.4.2 (+ 끌려오는 것: Pillow 13.0.0 · Willow 1.12.0 · djangorestframework 3.18.3 · django-taggit 6.1.0 · django-modelcluster 6.5.1 · django-treebeard 5.3.1 · beautifulsoup4 4.15.0 …)
+
+### 바꾼 것과 이유
+| 변경 | 파일 | 이유 |
+|---|---|---|
+| `wagtail updatemodulepaths bakerydemo`(Wagtail 도구) | 소스 9 · 옛 마이그레이션 8 · settings · urls | `wagtail.core.*` 등 Wagtail 3에서 옮겨진 경로. 옛 마이그레이션도 import가 깨지므로 같이 고친다. 템플릿은 건드리지 않는다(.py만) |
+| `StreamFieldPanel` · `ImageChooserPanel` · `SnippetChooserPanel` → `FieldPanel` | `base/blog/breads/locations models.py` | Wagtail 3에서 통합, 이후 제거 |
+| `wagtail.contrib.modeladmin` → `wagtail_modeladmin` | `base/wagtail_hooks.py` · settings | Wagtail 6에서 코어 제거. 별도 패키지가 같은 주소(`/admin/breads/country/` …)를 유지한다(D-1) |
+| `Query` import → `wagtail.contrib.search_promotions.models` | `search/views.py` | Wagtail 5에서 이동 |
+| **데이터 마이그레이션 `base/0008_copy_search_queries`** | 새 파일 | Wagtail 6+는 옛 Query 표 복사를 no-op로 바꿨다 → 2.16에서 바로 올리면 검색어 기록 3건(chocolate 2 · london 1 · circus 1 hits)이 사라진다(D-6 위반, `T-DATA-001-REG-001`이 잡았다). 지우는 마이그레이션 전에 id 그대로 복사 |
+| `base/0007` · `blog/0004` 자동 마이그레이션 | 새 파일 | 폼 필드 메타 · 길이 확장, taggit related_name(Q-11). 데이터 손실 없음(읽어서 확인) |
+| `wagtailfontawesome`을 앱 목록에서 빼고 static 경로 + 호환 템플릿 태그로 잇기 | settings · `base/templatetags/wagtailfontawesome_compat.py` | 그 패키지의 `wagtail_hooks`가 `wagtail.core` · `pkg_resources`를 import해 Wagtail 8에서 깨지고, 태그는 Django 6에서 `format_html()` TypeError를 낸다. 템플릿(`{% load wagtailfontawesome %}`)은 그대로 두고(D-3) 같은 `<link>`를 낸다. 편집자 화면의 fa 아이콘 CSS 주입은 빠진다(Wagtail 8 편집자 화면은 SVG 아이콘) |
+| `USE_L10N` 삭제 | settings | Django 5에서 제거된 설정 |
+| `WAGTAILADMIN_BASE_URL` 추가 | `settings/dev.py` | Wagtail 3에서 `BASE_URL`의 새 이름(check 경고 W003) |
+
+### 테스트
+| 구분 | 수 | 실행 명령 | 환경 |
+|---|---|---|---|
+| 통과 | 179 | `.venv-new\Scripts\python.exe -m pytest` | 새 판 |
+| 실패 | 17 | | |
+| 건너뜀 | 0 | | |
+| 미실행 | 3 | UI(D-5) | |
+- `T-ENV-001-FUNC-001`(판) · `T-ENV-002-FUNC-001`(check) · `T-ENV-002-FUNC-002`(마이그레이션 누락 없음, Q-11 해소) · `T-ENV-002-FUNC-003`(이관 완료) · `T-DATA-*` 전부 · `T-ADMIN-*` 전부 통과
+
+| 남은 실패(4단계) | 첫 원인 |
+|---|---|
+| REG 화면 11개(`T-HOME-001-REG-001` · `T-BREAD-001/003-REG-001` · `T-LOC-001/002-REG-001` · `T-BLOG-001/003/004/005-REG-001` · `T-GALLERY-001-REG-001` · `T-PAGE-001-REG-001` · `T-FORM-001-REG-001` 등) | 블록 감싸개 클래스가 `block-paragraph_block` → `w-block-paragraph_block block-paragraph_block`(Wagtail 기본 출력 변화) 외 |
+| `T-SEARCH-001-FUNC-001` · `T-SEARCH-001-REG-001` · `T-API-001-FUNC-008` | 검색 결과가 6 → 5개(검색 엔진 차이) |
+| `T-API-001-REG-001` | API 응답 형식 차이 |
+| `T-API-003-FUNC-001` | find 리다이렉트 끝에 `?`가 붙는다 |
+
+### Git Diff · 금지 변경
+- `harness.py check`(새 판) 통과 = 템플릿 · static · 테스트 · golden · 명세 무변경
+- 남은 위험: `requirements/production.txt`(배포용: whitenoise 5.0 · django-storages 1.8 · psycopg2 · uwsgi …)는 이 환경에서 설치 · 검증할 수 없어 손대지 않았다 → 배포 전 별도 확인 필요
+
+### 완료 조건
+- [x] `.venv-new` 판 목록: Python 3.12.16, Django 6.0.11, wagtail 8.1 (`T-ENV-001-FUNC-001` 통과)
+- [x] `manage.py check` 오류 0 · `makemigrations --check` 변경 없음 (`T-ENV-002-*` 통과)
+- [x] 복사본 `migrate` 성공, `T-DATA-001-REG-001` · `T-DATA-002-REG-001` 통과
+- [x] 금지 변경 diff 비어 있음
+- [x] 전체 회귀 현황(실패 ID 목록)이 REVIEW_LOG에 있음, 커밋 · 태그 `upgrade-boot`
+
+### 다음
+- 다음 단계 진입: 가능 → 4단계 기능 복원

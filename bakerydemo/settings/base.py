@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 
 import os
 
+import wagtailfontawesome
+
 # Build paths inside the project like this: os.path.join(PROJECT_DIR, ...)
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_DIR = os.path.dirname(PROJECT_DIR)
@@ -54,15 +56,14 @@ INSTALLED_APPS = [
     'wagtail.admin',
     'wagtail.api.v2',
     'wagtail.locales',
-    'wagtail.contrib.modeladmin',
+    'wagtail_modeladmin',
     'wagtail.contrib.routable_page',
     'wagtail.contrib.simple_translation',
-    'wagtail.core',
+    'wagtail',
 
     'rest_framework',
     'modelcluster',
     'taggit',
-    'wagtailfontawesome',
     'debug_toolbar',
 
     'django.contrib.admin',
@@ -103,6 +104,11 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
+            # 템플릿의 {% load wagtailfontawesome %}를 그대로 쓴다. 원본 태그는 Django 6에서 TypeError를 내므로
+            # 같은 HTML을 내는 호환 태그로 잇는다(bakerydemo/base/templatetags/wagtailfontawesome_compat.py)
+            'libraries': {
+                'wagtailfontawesome': 'bakerydemo.base.templatetags.wagtailfontawesome_compat',
+            },
         },
     },
 ]
@@ -149,8 +155,6 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -164,6 +168,8 @@ STATICFILES_FINDERS = [
 
 STATICFILES_DIRS = [
     os.path.join(PROJECT_DIR, 'static'),
+    # wagtailfontawesome의 CSS · 글꼴(앱으로 설치하면 그 wagtail_hooks가 Wagtail 8에서 import 오류를 낸다)
+    os.path.join(os.path.dirname(wagtailfontawesome.__file__), 'static'),
 ]
 
 STATIC_ROOT = os.path.join(PROJECT_DIR, 'collect_static')
