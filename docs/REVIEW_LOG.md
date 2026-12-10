@@ -184,3 +184,41 @@
 
 ### 다음
 - 다음 단계 진입: 가능 → 4단계 기능 복원
+
+## 2026-12-10 4단계 기능 복원 — 시작
+- 시작 ref: `13e200b`(태그 `upgrade-boot`)
+- 선행 조건: [x] 3단계 완료
+- 계획: 실패 17개를 기능 묶음으로 고친다(NAV · PAGE-002 → API → 화면 → FORM → SEARCH)
+
+## 2026-12-10 4단계 기능 복원 — 결과: 막힘(사람 결정 필요)
+결론: 실패 17 → 4. 남은 4개는 모두 검색이며, 원인은 **원본 Wagtail 2.16 검색의 버그**다. 원본 동작을 재현할지 사람이 정해야 한다.
+
+### 사람 승인
+- 2026-12-10 **승인 A**: `tests/conftest.py`에 테스트가 만든 미디어 파일을 정리하는 Fixture를 추가. Django 5+는 저장소가 붙이는 무작위 꼬리 위치를 여러 확장자 앞(`yeast_ykfdFLp.2e16d0ba.fill-….jpg`)으로 옮겨, `html.py` 정규화가 못 지우는 거짓 차이가 났다. 기대값 · 정규화 규칙은 그대로.
+
+### 고친 것
+| 커밋 | 기능 | 원인 → 조치 |
+|---|---|---|
+| `2ee08b9` | F-PAGE-002(화면 회귀 7개) | Wagtail 6+ StreamBlock이 감싸개에 `w-block-*` 클래스를 더한다 → `BaseStreamBlock.render_basic`을 원본 마크업으로 |
+| `dfe2535` | F-FORM-001 | Django 5+가 도움말 있는 필드에 `aria-describedby`, Django 4.1+가 이메일에 `maxlength="320"`을 더한다 → `ContactFormBuilder`(경계 없는 EmailField, aria-describedby 없는 BoundField) |
+| `1a0fa66` → 실제 변경은 그다음 커밋 | F-API-003 | Wagtail 4+ find 리다이렉트가 끝에 `?`를 붙인다 → `api.py` 믹스인으로 상세 주소만 |
+- 실수 기록: `1a0fa66`은 검색 비교 스크립트가 `git stash` 후 되돌리지 않아 `api.py` 변경 없이 크래시 덤프만 커밋되었다. `92f5c8f`에서 덤프를 지우고 다음 커밋에서 실제 변경을 넣었다. 덤프는 `.git/info/exclude`로 다시 안 들어가게 했다.
+
+### 테스트(새 판)
+| 구분 | 수 |
+|---|---|
+| 통과 | 192 |
+| 실패 | 4 |
+| 미실행 | 3(UI, D-5) |
+
+### 남은 실패 4개 — 원인: Q-12(원본 검색 버그)
+원본 Wagtail 2.16 DB 검색은 색인 항목을 **object_id만으로** 페이지에 이어 붙여, 같은 번호의 그림 제목이 페이지 결과로 섞였다(실측: 페이지 39 Bagel ↔ 그림 39 「Rye Bread」, 페이지 42 Bammy ↔ 그림 42 「Baking Soda」). 새 판은 이 버그가 없다.
+| 테스트 | 원본 | 새 판 |
+|---|---|---|
+| `T-SEARCH-001-FUNC-001` · `T-SEARCH-001-REG-001`(검색어 `bread`) | Bagel 포함 6개 | 5개 |
+| 사이트 검색 20개 중 차이 | bread · rye(Bagel) · baking soda(Bammy) | 그 셋만 빠짐, 나머지 17개는 같다(순서는 원본 뷰가 트리 순으로 다시 고른다) |
+| `T-API-001-FUNC-008` · `T-API-001-REG-001`(`?search=bread`) | 6개, 2.16 점수 순 | 5개, 순서도 다름 |
+| API `?search=` 20개 중 차이(golden 밖) | 11개 | 거짓 일치 제거 + **관련도 점수 계산이 바뀌어 순서가 다르다**(chocolate · Iceland · sweet · dessert · about 등) |
+
+### 다음
+- 다음 단계 진입: 불가 — 결정 필요(Q-12를 재현할지, 기대값 예외로 둘지)

@@ -109,6 +109,7 @@ P1→P2→P4 순서로 막힌다: 보안 때문에 올려야 하고(P1), 하나�
 | Q-9 | 안내 메시지(없는 태그)는 세션에 남아 **다음에 그려지는 화면**에 나온다 | Django messages | [확인] 테스트끼리 세션을 공유하지 않게 한다 |
 | Q-10 | 메뉴에 하위 메뉴가 있으면 `<a>` 안에 `<a>`가 들어간다(지금 데이터에는 하위 메뉴가 없어 드러나지 않는다) | `tags/top_menu.html` | [버그의심] |
 | Q-11 | 원본에 마이그레이션이 하나 빠져 있다: `makemigrations --check`가 `blog.BlogPageTag.tag` 변경(taggit 2.x의 related_name)을 낸다 | `blog/models.py:42` | [확인] 2026-12-10. `T-ENV-002-FUNC-002`는 새 판에서만 검사(`target_only`) |
+| Q-12 | 원본 검색(Wagtail 2.16 DB 백엔드)이 색인을 object_id만으로 이어, 같은 번호의 그림 제목이 페이지 결과에 섞인다: `bread`·`rye` → Bagel(그림 39 「Rye Bread」), `baking soda` → Bammy(그림 42 「Baking Soda」) | Wagtail 2.16 `wagtail/search/backends/database` | [버그의심][확인] 2026-12-10. 새 판에는 없다 → 4단계 결정 대기 |
 
 ---
 
