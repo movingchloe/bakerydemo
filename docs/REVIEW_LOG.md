@@ -81,3 +81,51 @@
 ### 다음
 - 다음 단계 진입: 가능 → 2단계 기준점
 - 사람이 정할 것: 없음
+
+## 2026-12-10 2단계 기준점 — 시작
+- 시작 ref: `47d1caa`(1단계 커밋)
+- 선행 조건: [x] 1단계 완료
+- 계획한 변경: 백업 폴더 `../backup/baseline-2026-12-10/`(git 밖), `docs/CONTEXT.md` P1 실측, 이 문서, 1단계 커밋에 잘못 들어간 `bash.exe.stackdump`(Git Bash 크래시 덤프) 삭제, 태그 `baseline-tests`
+- 작업 전 영향 분석: 소스 · 테스트 변경 없음
+
+## 2026-12-10 2단계 기준점 — 결과: 완료
+결론: 코드 · 데이터 · 측정값을 박제했다. 업그레이드가 막히면 태그 `baseline-tests`와 백업 폴더로 돌아온다.
+
+### 테스트
+| 구분 | 수 | 실행 명령 | 환경 |
+|---|---|---|---|
+| 통과 | 194 | `harness.py run --all -- --junitxml=…` (리포트 보관) | 원본 |
+| 실패 | 0 | | |
+| 건너뜀 | 0 | | |
+| 미실행 | 5 | UI 3(D-5) · 새 판 전용 2 | |
+- 백업 복사본으로 `T-DATA-*` 6개 실행(`BAKERY_SOURCE_DB` · `BAKERY_SOURCE_MEDIA`를 백업으로) → 통과 6
+
+### 백업 `../backup/baseline-2026-12-10/`
+| 파일 | 내용 |
+|---|---|
+| `bakerydemodb` · `media/` | 원본 DB · 미디어(파일 55개) 복사본 |
+| `manifest.txt` | SHA-256: DB `ca3796f1…a2cfd` 원본 = 복사본, 미디어 트리 `6feeba58…12a3a` 원본 = 복사본 |
+| `installed-2022.txt` | 원본 `.venv`의 판 목록(52개, 테스트 의존성 포함) |
+| `test-report.txt` · `test-report.xml` | 원본 전체 회귀 결과(194 통과 · 5 미실행) |
+| `lock-2022.req` · `audit-2022.json` | 취약점 점검 입력 · 결과 |
+
+### 보안 재측정(P1)
+`pip-audit -r lock-2022.req --no-deps` → **140건 / 6개 패키지**: Pillow 71 · wagtail 37 · Django 19 · djangorestframework 7 · setuptools 3 · soupsieve 3. 교안 값(「100건 넘게, 절반이 Pillow」)과 맞는다. CONTEXT P1을 [확인]으로 고쳤다.
+
+### Git Diff
+| 파일 | 변경 사유 |
+|---|---|
+| `docs/CONTEXT.md` | P1 실측값 |
+| `docs/REVIEW_LOG.md` | 2단계 기록 |
+| `bash.exe.stackdump` 삭제 | 1단계 커밋에 실수로 들어간 크래시 덤프 |
+- 금지 변경: 없음
+
+### 완료 조건
+- [x] 태그 `baseline-tests`가 1단계 커밋 이후를 가리키고 `git status` 깨끗
+- [x] 백업 폴더에 DB · 미디어 · 판 목록 · 테스트 리포트 · 해시가 있고, 해시가 원본과 같다
+- [x] 복사본으로 `T-DATA-*` 통과
+- [x] CONTEXT P1이 실측값으로 바뀜
+- [x] REVIEW_LOG 2단계 기록
+
+### 다음
+- 다음 단계 진입: 가능 → 3단계 새 판 설치 · 기동(브랜치 `modernize/upgrade`)

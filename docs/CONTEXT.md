@@ -76,7 +76,7 @@ Wagtail 공식 예제 빵집 사이트 「The Wagtail Bakery」. CMS(콘텐츠 �
 
 | # | 문제 | 근본 원인 | 영향받는 기능 | 근거 |
 |---|---|---|---|---|
-| P1 | 보안: 알려진 취약점 100건 이상, 절반이 Pillow | 2022년 판에 고정, 고친 판으로 못 올림 | 전 기능(특히 이미지 처리) | [교안] 2026-12-05 기준. 재측정은 ROADMAP 0단계 |
+| P1 | 보안: 알려진 취약점 **140건**(6개 패키지) — Pillow 71 · wagtail 37 · Django 19 · djangorestframework 7 · setuptools 3 · soupsieve 3 | 2022년 판에 고정, 고친 판으로 못 올림 | 전 기능(특히 이미지 처리) | [확인] 2026-12-10 `pip-audit -r setup/lock-2022.txt --no-deps`(38개). 결과: `../backup/baseline-2026-12-10/audit-2022.json` |
 | P2 | 묶인 의존성 | Wagtail 2.16의 상한(`Django<4.1`, `Pillow<10`, `Willow<1.5` …)이 사슬을 만든다 | 전 기능 | [확인] `importlib.metadata.requires('wagtail')` |
 | P3 | 지원 끝난 프런트 | ☰ 메뉴 접기가 jQuery 1.12.4 + bootstrap.js 3.3.7(`data-toggle="collapse"`)에 기댄다 | 모든 화면의 모바일 메뉴 | [확인] `templates/includes/header.html` |
 | P4 | 테스트 0개 | 처음부터 없었다 | 전 기능: 깨져도 모른다 | [확인] |
