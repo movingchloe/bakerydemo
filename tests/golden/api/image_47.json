@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 981,
+  "id": 47,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/47/",
+   "download_url": "/media/original_images/vik.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Old buildings above Vik",
+  "width": 1400
+ },
+ "status": 200
+}

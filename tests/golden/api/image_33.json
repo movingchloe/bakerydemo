@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 900,
+  "id": 33,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/33/",
+   "download_url": "/media/original_images/Bazin.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Bazin",
+  "width": 1200
+ },
+ "status": 200
+}

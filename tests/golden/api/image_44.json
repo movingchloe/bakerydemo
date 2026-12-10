@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 932,
+  "id": 44,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/44/",
+   "download_url": "/media/original_images/aevar-gudmundsson-selfoss.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Image by Ævar Guðmundsson",
+  "width": 1400
+ },
+ "status": 200
+}

@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 900,
+  "id": 40,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/40/",
+   "download_url": "/media/original_images/Bhakri_1.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Bhakri",
+  "width": 1200
+ },
+ "status": 200
+}

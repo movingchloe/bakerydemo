@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 672,
+  "id": 51,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/51/",
+   "download_url": "/media/original_images/muddy_waters_hUPkmSW.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Muddy Waters",
+  "width": 611
+ },
+ "status": 200
+}

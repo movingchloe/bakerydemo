@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 294,
+  "id": 52,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/52/",
+   "download_url": "/media/original_images/olivia_ava.jpeg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Olivia Ava",
+  "width": 300
+ },
+ "status": 200
+}

@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 162,
+  "id": 53,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/53/",
+   "download_url": "/media/original_images/lightnin_hopkins.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Lightnin' Hopkins",
+  "width": 150
+ },
+ "status": 200
+}

@@ -1,0 +1,9 @@
+# 테스트 전용 의존성 — 원본(.venv, Python 3.10 · Django 4.0)과 새 판(.venv-new, Python 3.12 · Django 6)에 같은 판으로 설치한다.
+# 설치: py -3.12 ..\setup\kituv.py pip install -p <venv> -r requirements/test.txt
+pytest==9.2.0
+pytest-django==4.14.0
+factory-boy==3.3.3
+Faker==40.69.0
+freezegun==1.5.5
+python-dateutil==3.0.0
+pytest-randomly==4.0.1

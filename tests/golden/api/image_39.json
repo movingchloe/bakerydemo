@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 773,
+  "id": 39,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/39/",
+   "download_url": "/media/original_images/Sourdough_rye_with_walnuts.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Rye Bread",
+  "width": 1200
+ },
+ "status": 200
+}

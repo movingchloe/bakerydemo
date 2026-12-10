@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 1151,
+  "id": 10,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/10/",
+   "download_url": "/media/original_images/breads2.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Breads 2",
+  "width": 1080
+ },
+ "status": 200
+}

@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 900,
+  "id": 29,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/29/",
+   "download_url": "/media/original_images/Arepa_asada.JPG",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Arepa",
+  "width": 1200
+ },
+ "status": 200
+}

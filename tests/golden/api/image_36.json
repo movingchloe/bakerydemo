@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 960,
+  "id": 36,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/36/",
+   "download_url": "/media/original_images/Bolani_Afghan_bread_01.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Afghan Bolani",
+  "width": 1280
+ },
+ "status": 200
+}

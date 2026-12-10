@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 910,
+  "id": 35,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/35/",
+   "download_url": "/media/original_images/Belgische_waffeln.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Belgian Waffle",
+  "width": 1200
+ },
+ "status": 200
+}

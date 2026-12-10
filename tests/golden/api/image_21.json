@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 682,
+  "id": 21,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/21/",
+   "download_url": "/media/original_images/yeast.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Yeast",
+  "width": 1024
+ },
+ "status": 200
+}

@@ -1,0 +1,1671 @@
+{
+ "_comment": "기능–코드–테스트 매핑(TEST_DESIGN §5). features는 사람이 관리하고, tests는 `python tools/harness.py sync`가 코드의 마커에서 만든다. `check`가 셋(명세 · 매핑 · 코드)의 일치를 검사한다.",
+ "global_sources": [
+  "requirements.txt",
+  "requirements/*",
+  "runtime.txt",
+  "manage.py",
+  "pytest.ini",
+  "bakerydemo/settings/*",
+  "bakerydemo/urls.py",
+  "bakerydemo/wsgi.py",
+  "bakerydemo/__init__.py",
+  "bakerydemo/*/migrations/*",
+  "bakerydemo/*/apps.py",
+  "bakerydemo/*/__init__.py",
+  "bakerydemo/templates/base.html",
+  "bakerydemo/templates/includes/*",
+  "bakerydemo/templates/tags/top_menu.html",
+  "bakerydemo/templates/tags/top_menu_children.html",
+  "bakerydemo/templates/tags/breadcrumbs.html",
+  "bakerydemo/templates/base/include/footer_text.html",
+  "bakerydemo/base/templatetags/navigation_tags.py",
+  "bakerydemo/base/templatetags/__init__.py",
+  "bakerydemo/static/*",
+  "tests/conftest.py",
+  "tests/settings.py",
+  "tests/__init__.py",
+  "tests/support/*",
+  "tests/golden/*",
+  "tests/feature_map.json",
+  "tools/harness.py"
+ ],
+ "ignored_sources": [
+  "docs/*",
+  "*.md",
+  ".gitignore",
+  ".gitattributes",
+  "tools/collect_golden.py",
+  "Dockerfile",
+  "docker-compose.yml",
+  "docker-entrypoint.sh",
+  ".dockerignore",
+  "Vagrantfile",
+  "vagrant/*",
+  ".gitpod*",
+  ".travis.yml",
+  "app.json",
+  "Procfile",
+  "stellar.yaml",
+  "setup.cfg",
+  "LICENSE",
+  "contributing.md",
+  "readme.md",
+  "bakerydemo/base/management/*"
+ ],
+ "features": {
+  "F-NAV-001": {
+   "name": "상단 메뉴",
+   "sources": [
+    "bakerydemo/base/templatetags/navigation_tags.py",
+    "bakerydemo/templates/tags/top_menu.html",
+    "bakerydemo/templates/tags/top_menu_children.html"
+   ],
+   "depends_on": []
+  },
+  "F-NAV-002": {
+   "name": "☰ 모바일 메뉴 접기",
+   "sources": [
+    "bakerydemo/templates/includes/header.html",
+    "bakerydemo/static/js/*"
+   ],
+   "depends_on": []
+  },
+  "F-NAV-003": {
+   "name": "빵 부스러기",
+   "sources": [
+    "bakerydemo/base/templatetags/navigation_tags.py",
+    "bakerydemo/templates/tags/breadcrumbs.html"
+   ],
+   "depends_on": []
+  },
+  "F-NAV-004": {
+   "name": "푸터",
+   "sources": [
+    "bakerydemo/templates/includes/footer.html",
+    "bakerydemo/templates/base/include/footer_text.html",
+    "bakerydemo/base/models.py"
+   ],
+   "depends_on": []
+  },
+  "F-NAV-005": {
+   "name": "404 화면",
+   "sources": [
+    "bakerydemo/templates/404.html"
+   ],
+   "depends_on": []
+  },
+  "F-NAV-006": {
+   "name": "끝 슬래시 보정",
+   "sources": [
+    "bakerydemo/urls.py"
+   ],
+   "depends_on": []
+  },
+  "F-NAV-007": {
+   "name": "문서 제목",
+   "sources": [
+    "bakerydemo/templates/includes/head.html",
+    "bakerydemo/templates/search/search_results.html"
+   ],
+   "depends_on": []
+  },
+  "F-HOME-001": {
+   "name": "히어로",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/home_page.html"
+   ],
+   "depends_on": [
+    "F-PAGE-002"
+   ]
+  },
+  "F-HOME-002": {
+   "name": "프로모",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/home_page.html"
+   ],
+   "depends_on": []
+  },
+  "F-HOME-003": {
+   "name": "추천 섹션",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/home_page.html"
+   ],
+   "depends_on": [
+    "F-BREAD-001",
+    "F-LOC-001",
+    "F-BLOG-001"
+   ]
+  },
+  "F-BREAD-001": {
+   "name": "빵 목록",
+   "sources": [
+    "bakerydemo/breads/models.py",
+    "bakerydemo/templates/breads/breads_index_page.html"
+   ],
+   "depends_on": []
+  },
+  "F-BREAD-002": {
+   "name": "빵 목록 쪽 나눔",
+   "sources": [
+    "bakerydemo/breads/models.py",
+    "bakerydemo/templates/breads/breads_index_page.html",
+    "bakerydemo/templates/includes/pagination.html"
+   ],
+   "depends_on": []
+  },
+  "F-BREAD-003": {
+   "name": "빵 상세",
+   "sources": [
+    "bakerydemo/breads/models.py",
+    "bakerydemo/templates/breads/bread_page.html"
+   ],
+   "depends_on": [
+    "F-PAGE-002"
+   ]
+  },
+  "F-LOC-001": {
+   "name": "매장 목록",
+   "sources": [
+    "bakerydemo/locations/models.py",
+    "bakerydemo/templates/locations/locations_index_page.html"
+   ],
+   "depends_on": []
+  },
+  "F-LOC-002": {
+   "name": "매장 상세",
+   "sources": [
+    "bakerydemo/locations/models.py",
+    "bakerydemo/locations/choices.py",
+    "bakerydemo/templates/locations/location_page.html"
+   ],
+   "depends_on": [
+    "F-PAGE-002"
+   ]
+  },
+  "F-LOC-003": {
+   "name": "지금 영업 중",
+   "sources": [
+    "bakerydemo/locations/models.py",
+    "bakerydemo/templates/locations/location_page.html"
+   ],
+   "depends_on": []
+  },
+  "F-BLOG-001": {
+   "name": "블로그 목록",
+   "sources": [
+    "bakerydemo/blog/models.py",
+    "bakerydemo/templates/blog/blog_index_page.html",
+    "bakerydemo/templates/base/include/header-index.html"
+   ],
+   "depends_on": []
+  },
+  "F-BLOG-002": {
+   "name": "태그 모음",
+   "sources": [
+    "bakerydemo/blog/models.py",
+    "bakerydemo/templates/blog/blog_index_page.html"
+   ],
+   "depends_on": []
+  },
+  "F-BLOG-003": {
+   "name": "태그별 글 보기",
+   "sources": [
+    "bakerydemo/blog/models.py",
+    "bakerydemo/templates/blog/blog_index_page.html"
+   ],
+   "depends_on": []
+  },
+  "F-BLOG-004": {
+   "name": "없는 태그 처리",
+   "sources": [
+    "bakerydemo/blog/models.py",
+    "bakerydemo/templates/includes/messages.html"
+   ],
+   "depends_on": []
+  },
+  "F-BLOG-005": {
+   "name": "블로그 글 상세",
+   "sources": [
+    "bakerydemo/blog/models.py",
+    "bakerydemo/templates/blog/blog_page.html",
+    "bakerydemo/templates/base/include/header-hero.html"
+   ],
+   "depends_on": [
+    "F-PAGE-002"
+   ]
+  },
+  "F-GALLERY-001": {
+   "name": "갤러리",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/base/templatetags/gallery_tags.py",
+    "bakerydemo/templates/tags/gallery.html",
+    "bakerydemo/templates/base/gallery_page.html",
+    "bakerydemo/templates/base/include/header-hero.html"
+   ],
+   "depends_on": []
+  },
+  "F-PAGE-001": {
+   "name": "일반 페이지",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/standard_page.html",
+    "bakerydemo/templates/base/include/header.html"
+   ],
+   "depends_on": [
+    "F-PAGE-002"
+   ]
+  },
+  "F-PAGE-002": {
+   "name": "본문 블록 렌더링",
+   "sources": [
+    "bakerydemo/base/blocks.py",
+    "bakerydemo/templates/blocks/*"
+   ],
+   "depends_on": []
+  },
+  "F-FORM-001": {
+   "name": "문의 폼 보기",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/form_page.html",
+    "bakerydemo/templates/base/include/header-hero.html"
+   ],
+   "depends_on": [
+    "F-PAGE-002"
+   ]
+  },
+  "F-FORM-002": {
+   "name": "문의 보내기(정상)",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/form_page_landing.html"
+   ],
+   "depends_on": [
+    "F-FORM-001"
+   ]
+  },
+  "F-FORM-003": {
+   "name": "문의 보내기(오류)",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/templates/base/form_page.html"
+   ],
+   "depends_on": [
+    "F-FORM-001"
+   ]
+  },
+  "F-SEARCH-001": {
+   "name": "사이트 검색",
+   "sources": [
+    "bakerydemo/search/*",
+    "bakerydemo/templates/search/*",
+    "bakerydemo/breads/models.py",
+    "bakerydemo/blog/models.py",
+    "bakerydemo/locations/models.py"
+   ],
+   "depends_on": []
+  },
+  "F-SEARCH-002": {
+   "name": "빈 검색어 · 결과 없음",
+   "sources": [
+    "bakerydemo/search/*",
+    "bakerydemo/templates/search/*"
+   ],
+   "depends_on": []
+  },
+  "F-SEARCH-003": {
+   "name": "검색 결과 쪽 나눔",
+   "sources": [
+    "bakerydemo/search/*",
+    "bakerydemo/templates/search/*"
+   ],
+   "depends_on": []
+  },
+  "F-SEARCH-004": {
+   "name": "검색어 기록",
+   "sources": [
+    "bakerydemo/search/*"
+   ],
+   "depends_on": []
+  },
+  "F-SEO-001": {
+   "name": "사이트맵",
+   "sources": [
+    "bakerydemo/urls.py"
+   ],
+   "depends_on": []
+  },
+  "F-API-001": {
+   "name": "페이지 목록 API",
+   "sources": [
+    "bakerydemo/api.py"
+   ],
+   "depends_on": []
+  },
+  "F-API-002": {
+   "name": "페이지 상세 API",
+   "sources": [
+    "bakerydemo/api.py"
+   ],
+   "depends_on": []
+  },
+  "F-API-003": {
+   "name": "경로로 찾기 API",
+   "sources": [
+    "bakerydemo/api.py"
+   ],
+   "depends_on": []
+  },
+  "F-API-004": {
+   "name": "이미지 API",
+   "sources": [
+    "bakerydemo/api.py"
+   ],
+   "depends_on": []
+  },
+  "F-API-005": {
+   "name": "문서 API",
+   "sources": [
+    "bakerydemo/api.py"
+   ],
+   "depends_on": []
+  },
+  "F-DATA-001": {
+   "name": "테이블별 데이터 수",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/breads/models.py",
+    "bakerydemo/blog/models.py",
+    "bakerydemo/locations/models.py"
+   ],
+   "depends_on": []
+  },
+  "F-DATA-002": {
+   "name": "페이지 트리 · 본문 블록",
+   "sources": [
+    "bakerydemo/base/models.py",
+    "bakerydemo/breads/models.py",
+    "bakerydemo/blog/models.py",
+    "bakerydemo/locations/models.py",
+    "bakerydemo/base/blocks.py"
+   ],
+   "depends_on": []
+  },
+  "F-DATA-003": {
+   "name": "이미지 원본 파일",
+   "sources": [
+    "bakerydemo/media/*"
+   ],
+   "depends_on": []
+  },
+  "F-ADMIN-001": {
+   "name": "편집자 화면 로그인 요구",
+   "sources": [
+    "bakerydemo/base/wagtail_hooks.py"
+   ],
+   "depends_on": []
+  },
+  "F-ADMIN-002": {
+   "name": "편집자 화면 기본 진입",
+   "sources": [
+    "bakerydemo/base/wagtail_hooks.py",
+    "bakerydemo/base/models.py",
+    "bakerydemo/breads/models.py",
+    "bakerydemo/blog/models.py",
+    "bakerydemo/locations/models.py"
+   ],
+   "depends_on": []
+  },
+  "F-ENV-001": {
+   "name": "목표 판 설치",
+   "sources": [
+    "requirements.txt",
+    "requirements/*"
+   ],
+   "depends_on": []
+  },
+  "F-ENV-002": {
+   "name": "설정 검사 · 마이그레이션",
+   "sources": [
+    "bakerydemo/*/models.py",
+    "bakerydemo/*/migrations/*"
+   ],
+   "depends_on": []
+  }
+ },
+ "tests": {
+  "T-ADMIN-001-FUNC-001": {
+   "features": [
+    "F-ADMIN-001"
+   ],
+   "node": "tests/test_data.py::test_admin_requires_login"
+  },
+  "T-ADMIN-001-FUNC-002": {
+   "features": [
+    "F-ADMIN-001"
+   ],
+   "node": "tests/test_data.py::test_admin_requires_login"
+  },
+  "T-ADMIN-002-FUNC-001": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_screens"
+  },
+  "T-ADMIN-002-FUNC-002": {
+   "features": [
+    "F-ADMIN-002",
+    "F-DATA-002"
+   ],
+   "node": "tests/test_data.py::test_admin_explorer"
+  },
+  "T-ADMIN-002-FUNC-003": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_edit_page"
+  },
+  "T-ADMIN-002-FUNC-004": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_denies_plain_user"
+  },
+  "T-ADMIN-002-FUNC-005": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_screens"
+  },
+  "T-ADMIN-002-FUNC-006": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_screens"
+  },
+  "T-ADMIN-002-FUNC-007": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_screens"
+  },
+  "T-ADMIN-002-FUNC-008": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_screens"
+  },
+  "T-ADMIN-002-FUNC-009": {
+   "features": [
+    "F-ADMIN-002"
+   ],
+   "node": "tests/test_data.py::test_admin_screens"
+  },
+  "T-API-001-FUNC-001": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list"
+  },
+  "T-API-001-FUNC-002": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list"
+  },
+  "T-API-001-FUNC-003": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list_errors"
+  },
+  "T-API-001-FUNC-004": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list"
+  },
+  "T-API-001-FUNC-005": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list_errors"
+  },
+  "T-API-001-FUNC-006": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list"
+  },
+  "T-API-001-FUNC-007": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list_errors"
+  },
+  "T-API-001-FUNC-008": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list"
+  },
+  "T-API-001-FUNC-009": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_child_of"
+  },
+  "T-API-001-FUNC-010": {
+   "features": [
+    "F-API-001",
+    "F-BREAD-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list_hides_unpublished"
+  },
+  "T-API-001-REG-001": {
+   "features": [
+    "F-API-001"
+   ],
+   "node": "tests/test_api.py::test_pages_list_json"
+  },
+  "T-API-002-FUNC-001": {
+   "features": [
+    "F-API-002"
+   ],
+   "node": "tests/test_api.py::test_page_detail"
+  },
+  "T-API-002-FUNC-002": {
+   "features": [
+    "F-API-002"
+   ],
+   "node": "tests/test_api.py::test_page_detail_missing"
+  },
+  "T-API-002-REG-001": {
+   "features": [
+    "F-API-002"
+   ],
+   "node": "tests/test_api.py::test_page_detail_json"
+  },
+  "T-API-003-FUNC-001": {
+   "features": [
+    "F-API-003"
+   ],
+   "node": "tests/test_api.py::test_find"
+  },
+  "T-API-003-FUNC-002": {
+   "features": [
+    "F-API-003"
+   ],
+   "node": "tests/test_api.py::test_find_missing"
+  },
+  "T-API-004-FUNC-001": {
+   "features": [
+    "F-API-004"
+   ],
+   "node": "tests/test_api.py::test_images_list"
+  },
+  "T-API-004-FUNC-002": {
+   "features": [
+    "F-API-004"
+   ],
+   "node": "tests/test_api.py::test_image_detail"
+  },
+  "T-API-004-FUNC-003": {
+   "features": [
+    "F-API-004"
+   ],
+   "node": "tests/test_api.py::test_image_detail"
+  },
+  "T-API-004-REG-001": {
+   "features": [
+    "F-API-004"
+   ],
+   "node": "tests/test_api.py::test_images_json"
+  },
+  "T-API-005-FUNC-001": {
+   "features": [
+    "F-API-005"
+   ],
+   "node": "tests/test_api.py::test_documents"
+  },
+  "T-BLOG-001-FUNC-001": {
+   "features": [
+    "F-BLOG-001"
+   ],
+   "node": "tests/test_blog.py::test_list"
+  },
+  "T-BLOG-001-FUNC-002": {
+   "features": [
+    "F-BLOG-001"
+   ],
+   "node": "tests/test_blog.py::test_list_authors"
+  },
+  "T-BLOG-001-FUNC-003": {
+   "features": [
+    "F-BLOG-001"
+   ],
+   "node": "tests/test_blog.py::test_list_without_date"
+  },
+  "T-BLOG-001-FUNC-004": {
+   "features": [
+    "F-BLOG-001"
+   ],
+   "node": "tests/test_blog.py::test_list_empty"
+  },
+  "T-BLOG-001-REG-001": {
+   "features": [
+    "F-BLOG-001",
+    "F-BLOG-002"
+   ],
+   "node": "tests/test_blog.py::test_list_html"
+  },
+  "T-BLOG-002-FUNC-001": {
+   "features": [
+    "F-BLOG-002"
+   ],
+   "node": "tests/test_blog.py::test_tag_cloud"
+  },
+  "T-BLOG-002-FUNC-002": {
+   "features": [
+    "F-BLOG-002"
+   ],
+   "node": "tests/test_blog.py::test_tag_cloud_states"
+  },
+  "T-BLOG-002-FUNC-003": {
+   "features": [
+    "F-BLOG-002"
+   ],
+   "node": "tests/test_blog.py::test_tag_cloud_states"
+  },
+  "T-BLOG-002-INT-001": {
+   "features": [
+    "F-BLOG-002",
+    "F-BLOG-003",
+    "F-BLOG-005"
+   ],
+   "node": "tests/test_blog.py::test_tags_consistent"
+  },
+  "T-BLOG-003-FUNC-001": {
+   "features": [
+    "F-BLOG-003"
+   ],
+   "node": "tests/test_blog.py::test_tag_archive"
+  },
+  "T-BLOG-003-FUNC-002": {
+   "features": [
+    "F-BLOG-003"
+   ],
+   "node": "tests/test_blog.py::test_tag_archive_order"
+  },
+  "T-BLOG-003-FUNC-003": {
+   "features": [
+    "F-BLOG-003"
+   ],
+   "node": "tests/test_blog.py::test_tag_link_redirect"
+  },
+  "T-BLOG-003-REG-001": {
+   "features": [
+    "F-BLOG-003"
+   ],
+   "node": "tests/test_blog.py::test_tag_archive_html"
+  },
+  "T-BLOG-004-FUNC-001": {
+   "features": [
+    "F-BLOG-004"
+   ],
+   "node": "tests/test_blog.py::test_unknown_tag_redirect"
+  },
+  "T-BLOG-004-FUNC-002": {
+   "features": [
+    "F-BLOG-004"
+   ],
+   "node": "tests/test_blog.py::test_unknown_tag_redirect"
+  },
+  "T-BLOG-004-FUNC-003": {
+   "features": [
+    "F-BLOG-004"
+   ],
+   "node": "tests/test_blog.py::test_unknown_tag_redirect"
+  },
+  "T-BLOG-004-FUNC-004": {
+   "features": [
+    "F-BLOG-004"
+   ],
+   "node": "tests/test_blog.py::test_tag_bad_chars"
+  },
+  "T-BLOG-004-INT-001": {
+   "features": [
+    "F-BLOG-001",
+    "F-BLOG-004"
+   ],
+   "node": "tests/test_blog.py::test_unknown_tag_message"
+  },
+  "T-BLOG-004-REG-001": {
+   "features": [
+    "F-BLOG-004",
+    "F-NAV-001"
+   ],
+   "node": "tests/test_blog.py::test_unknown_tag_message_html"
+  },
+  "T-BLOG-005-FUNC-001": {
+   "features": [
+    "F-BLOG-005"
+   ],
+   "node": "tests/test_blog.py::test_detail"
+  },
+  "T-BLOG-005-FUNC-002": {
+   "features": [
+    "F-BLOG-005"
+   ],
+   "node": "tests/test_blog.py::test_detail_without_image"
+  },
+  "T-BLOG-005-FUNC-003": {
+   "features": [
+    "F-BLOG-005"
+   ],
+   "node": "tests/test_blog.py::test_detail_without_tags_date"
+  },
+  "T-BLOG-005-REG-001": {
+   "features": [
+    "F-BLOG-005",
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_blog.py::test_detail_html_all"
+  },
+  "T-BREAD-001-FUNC-001": {
+   "features": [
+    "F-BREAD-001"
+   ],
+   "node": "tests/test_bread.py::test_list"
+  },
+  "T-BREAD-001-FUNC-002": {
+   "features": [
+    "F-BREAD-001"
+   ],
+   "node": "tests/test_bread.py::test_list_states"
+  },
+  "T-BREAD-001-FUNC-003": {
+   "features": [
+    "F-BREAD-001"
+   ],
+   "node": "tests/test_bread.py::test_list_meta_missing"
+  },
+  "T-BREAD-001-FUNC-004": {
+   "features": [
+    "F-BREAD-001"
+   ],
+   "node": "tests/test_bread.py::test_list_states"
+  },
+  "T-BREAD-001-INT-001": {
+   "features": [
+    "F-API-001",
+    "F-BREAD-001",
+    "F-HOME-003",
+    "F-NAV-005",
+    "F-SEARCH-001",
+    "F-SEO-001"
+   ],
+   "node": "tests/test_bread.py::test_unpublish_everywhere"
+  },
+  "T-BREAD-001-REG-001": {
+   "features": [
+    "F-BREAD-001"
+   ],
+   "node": "tests/test_bread.py::test_list_html"
+  },
+  "T-BREAD-002-FUNC-001": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-002": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-003": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-004": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-005": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-006": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-007": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination"
+  },
+  "T-BREAD-002-FUNC-008": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination_bar"
+  },
+  "T-BREAD-002-FUNC-009": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination_link"
+  },
+  "T-BREAD-002-FUNC-010": {
+   "features": [
+    "F-BREAD-002"
+   ],
+   "node": "tests/test_bread.py::test_pagination_bar"
+  },
+  "T-BREAD-003-FUNC-001": {
+   "features": [
+    "F-BREAD-003"
+   ],
+   "node": "tests/test_bread.py::test_detail"
+  },
+  "T-BREAD-003-FUNC-002": {
+   "features": [
+    "F-BREAD-003"
+   ],
+   "node": "tests/test_bread.py::test_detail_meta"
+  },
+  "T-BREAD-003-FUNC-003": {
+   "features": [
+    "F-BREAD-003"
+   ],
+   "node": "tests/test_bread.py::test_detail_meta"
+  },
+  "T-BREAD-003-FUNC-004": {
+   "features": [
+    "F-BREAD-003"
+   ],
+   "node": "tests/test_bread.py::test_detail_multiline_origin"
+  },
+  "T-BREAD-003-REG-001": {
+   "features": [
+    "F-BREAD-003",
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_bread.py::test_detail_html_all"
+  },
+  "T-DATA-001-REG-001": {
+   "features": [
+    "F-DATA-001"
+   ],
+   "node": "tests/test_data.py::test_counts"
+  },
+  "T-DATA-002-INT-001": {
+   "features": [
+    "F-API-001",
+    "F-DATA-002",
+    "F-NAV-001",
+    "F-NAV-003",
+    "F-SEO-001"
+   ],
+   "node": "tests/test_data.py::test_api_urls_match_sitemap"
+  },
+  "T-DATA-002-REG-001": {
+   "features": [
+    "F-DATA-002"
+   ],
+   "node": "tests/test_data.py::test_page_tree"
+  },
+  "T-DATA-002-REG-002": {
+   "features": [
+    "F-DATA-002",
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_data.py::test_stream_blocks"
+  },
+  "T-DATA-003-FUNC-001": {
+   "features": [
+    "F-DATA-003"
+   ],
+   "node": "tests/test_data.py::test_image_files_exist"
+  },
+  "T-DATA-003-FUNC-002": {
+   "features": [
+    "F-API-004",
+    "F-DATA-003"
+   ],
+   "node": "tests/test_data.py::test_download_urls_point_to_files"
+  },
+  "T-ENV-001-FUNC-001": {
+   "features": [
+    "F-ENV-001"
+   ],
+   "node": "tests/test_data.py::test_target_versions"
+  },
+  "T-ENV-002-FUNC-001": {
+   "features": [
+    "F-ENV-002"
+   ],
+   "node": "tests/test_data.py::test_system_check"
+  },
+  "T-ENV-002-FUNC-002": {
+   "features": [
+    "F-ENV-002"
+   ],
+   "node": "tests/test_data.py::test_no_missing_migrations"
+  },
+  "T-ENV-002-FUNC-003": {
+   "features": [
+    "F-DATA-001",
+    "F-ENV-002"
+   ],
+   "node": "tests/test_data.py::test_db_fully_migrated"
+  },
+  "T-FORM-001-FUNC-001": {
+   "features": [
+    "F-FORM-001"
+   ],
+   "node": "tests/test_form.py::test_fields"
+  },
+  "T-FORM-001-FUNC-002": {
+   "features": [
+    "F-FORM-001"
+   ],
+   "node": "tests/test_form.py::test_purpose_options"
+  },
+  "T-FORM-001-REG-001": {
+   "features": [
+    "F-FORM-001"
+   ],
+   "node": "tests/test_form.py::test_form_html"
+  },
+  "T-FORM-002-FUNC-001": {
+   "features": [
+    "F-FORM-002"
+   ],
+   "node": "tests/test_form.py::test_submit_ok"
+  },
+  "T-FORM-002-FUNC-002": {
+   "features": [
+    "F-FORM-002"
+   ],
+   "node": "tests/test_form.py::test_submit_ok"
+  },
+  "T-FORM-002-FUNC-003": {
+   "features": [
+    "F-FORM-002"
+   ],
+   "node": "tests/test_form.py::test_submit_ok"
+  },
+  "T-FORM-002-FUNC-004": {
+   "features": [
+    "F-FORM-002"
+   ],
+   "node": "tests/test_form.py::test_submit_mail"
+  },
+  "T-FORM-002-INT-001": {
+   "features": [
+    "F-FORM-002"
+   ],
+   "node": "tests/test_form.py::test_submit_mail"
+  },
+  "T-FORM-002-REG-001": {
+   "features": [
+    "F-FORM-002"
+   ],
+   "node": "tests/test_form.py::test_thanks_html"
+  },
+  "T-FORM-003-FUNC-001": {
+   "features": [
+    "F-FORM-003"
+   ],
+   "node": "tests/test_form.py::test_submit_invalid"
+  },
+  "T-FORM-003-FUNC-002": {
+   "features": [
+    "F-FORM-003"
+   ],
+   "node": "tests/test_form.py::test_submit_invalid"
+  },
+  "T-FORM-003-FUNC-003": {
+   "features": [
+    "F-FORM-003"
+   ],
+   "node": "tests/test_form.py::test_submit_invalid"
+  },
+  "T-FORM-003-FUNC-004": {
+   "features": [
+    "F-FORM-003"
+   ],
+   "node": "tests/test_form.py::test_submit_invalid"
+  },
+  "T-FORM-003-FUNC-005": {
+   "features": [
+    "F-FORM-003"
+   ],
+   "node": "tests/test_form.py::test_csrf_required"
+  },
+  "T-FORM-003-FUNC-006": {
+   "features": [
+    "F-FORM-003"
+   ],
+   "node": "tests/test_form.py::test_submit_invalid"
+  },
+  "T-GALLERY-001-FUNC-001": {
+   "features": [
+    "F-GALLERY-001"
+   ],
+   "node": "tests/test_page.py::test_gallery"
+  },
+  "T-GALLERY-001-FUNC-002": {
+   "features": [
+    "F-GALLERY-001"
+   ],
+   "node": "tests/test_page.py::test_gallery_states"
+  },
+  "T-GALLERY-001-FUNC-003": {
+   "features": [
+    "F-GALLERY-001"
+   ],
+   "node": "tests/test_page.py::test_gallery_states"
+  },
+  "T-GALLERY-001-FUNC-004": {
+   "features": [
+    "F-GALLERY-001"
+   ],
+   "node": "tests/test_page.py::test_gallery_states"
+  },
+  "T-GALLERY-001-REG-001": {
+   "features": [
+    "F-GALLERY-001"
+   ],
+   "node": "tests/test_page.py::test_gallery_html"
+  },
+  "T-HOME-001-FUNC-001": {
+   "features": [
+    "F-HOME-001"
+   ],
+   "node": "tests/test_home.py::test_hero"
+  },
+  "T-HOME-001-FUNC-002": {
+   "features": [
+    "F-HOME-001"
+   ],
+   "node": "tests/test_home.py::test_hero_without_link"
+  },
+  "T-HOME-001-FUNC-003": {
+   "features": [
+    "F-HOME-001"
+   ],
+   "node": "tests/test_home.py::test_hero_without_link"
+  },
+  "T-HOME-001-REG-001": {
+   "features": [
+    "F-HOME-001",
+    "F-HOME-002",
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_home_html"
+  },
+  "T-HOME-002-FUNC-001": {
+   "features": [
+    "F-HOME-002"
+   ],
+   "node": "tests/test_home.py::test_promo"
+  },
+  "T-HOME-002-FUNC-002": {
+   "features": [
+    "F-HOME-002"
+   ],
+   "node": "tests/test_home.py::test_promo_states"
+  },
+  "T-HOME-002-FUNC-003": {
+   "features": [
+    "F-HOME-002"
+   ],
+   "node": "tests/test_home.py::test_promo_states"
+  },
+  "T-HOME-003-FUNC-001": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_sections"
+  },
+  "T-HOME-003-FUNC-002": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_limits"
+  },
+  "T-HOME-003-FUNC-003": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_limits"
+  },
+  "T-HOME-003-FUNC-004": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_limits"
+  },
+  "T-HOME-003-FUNC-005": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_limits"
+  },
+  "T-HOME-003-FUNC-006": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_unset"
+  },
+  "T-HOME-003-FUNC-007": {
+   "features": [
+    "F-HOME-003"
+   ],
+   "node": "tests/test_home.py::test_featured_intro_truncated"
+  },
+  "T-HOME-003-INT-001": {
+   "features": [
+    "F-BLOG-001",
+    "F-BREAD-001",
+    "F-HOME-003",
+    "F-LOC-001"
+   ],
+   "node": "tests/test_home.py::test_featured_follows_index_order"
+  },
+  "T-LOC-001-FUNC-001": {
+   "features": [
+    "F-LOC-001"
+   ],
+   "node": "tests/test_loc.py::test_list"
+  },
+  "T-LOC-001-FUNC-002": {
+   "features": [
+    "F-LOC-001"
+   ],
+   "node": "tests/test_loc.py::test_map_link"
+  },
+  "T-LOC-001-FUNC-003": {
+   "features": [
+    "F-LOC-001"
+   ],
+   "node": "tests/test_loc.py::test_list_hides_unpublished"
+  },
+  "T-LOC-001-REG-001": {
+   "features": [
+    "F-LOC-001"
+   ],
+   "node": "tests/test_loc.py::test_list_html"
+  },
+  "T-LOC-002-FUNC-001": {
+   "features": [
+    "F-LOC-002"
+   ],
+   "node": "tests/test_loc.py::test_hours"
+  },
+  "T-LOC-002-FUNC-002": {
+   "features": [
+    "F-LOC-002"
+   ],
+   "node": "tests/test_loc.py::test_map_script"
+  },
+  "T-LOC-002-FUNC-003": {
+   "features": [
+    "F-LOC-002"
+   ],
+   "node": "tests/test_loc.py::test_hours_states"
+  },
+  "T-LOC-002-FUNC-004": {
+   "features": [
+    "F-LOC-002"
+   ],
+   "node": "tests/test_loc.py::test_hours_states"
+  },
+  "T-LOC-002-REG-001": {
+   "features": [
+    "F-LOC-002",
+    "F-LOC-003",
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_loc.py::test_detail_html_all"
+  },
+  "T-LOC-003-FUNC-001": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-002": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-003": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-004": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-005": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-006": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-007": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-LOC-003-FUNC-008": {
+   "features": [
+    "F-LOC-003"
+   ],
+   "node": "tests/test_loc.py::test_open_now"
+  },
+  "T-NAV-001-FUNC-001": {
+   "features": [
+    "F-NAV-001"
+   ],
+   "node": "tests/test_nav.py::test_menu_items"
+  },
+  "T-NAV-001-FUNC-002": {
+   "features": [
+    "F-NAV-001"
+   ],
+   "node": "tests/test_nav.py::test_menu_active"
+  },
+  "T-NAV-001-FUNC-003": {
+   "features": [
+    "F-NAV-001"
+   ],
+   "node": "tests/test_nav.py::test_menu_filters"
+  },
+  "T-NAV-001-FUNC-004": {
+   "features": [
+    "F-NAV-001"
+   ],
+   "node": "tests/test_nav.py::test_menu_filters"
+  },
+  "T-NAV-001-REG-001": {
+   "features": [
+    "F-NAV-001"
+   ],
+   "node": "tests/test_nav.py::test_menu_all_pages"
+  },
+  "T-NAV-002-FUNC-001": {
+   "features": [
+    "F-NAV-002"
+   ],
+   "node": "tests/test_nav.py::test_mobile_menu_markup"
+  },
+  "T-NAV-002-UI-001": {
+   "features": [
+    "F-NAV-002"
+   ],
+   "node": "tests/test_nav.py::test_mobile_menu_browser"
+  },
+  "T-NAV-002-UI-002": {
+   "features": [
+    "F-NAV-002"
+   ],
+   "node": "tests/test_nav.py::test_mobile_menu_browser"
+  },
+  "T-NAV-002-UI-003": {
+   "features": [
+    "F-NAV-002"
+   ],
+   "node": "tests/test_nav.py::test_mobile_menu_browser"
+  },
+  "T-NAV-003-FUNC-001": {
+   "features": [
+    "F-NAV-003"
+   ],
+   "node": "tests/test_nav.py::test_breadcrumbs"
+  },
+  "T-NAV-003-FUNC-002": {
+   "features": [
+    "F-NAV-003"
+   ],
+   "node": "tests/test_nav.py::test_breadcrumbs"
+  },
+  "T-NAV-003-FUNC-003": {
+   "features": [
+    "F-NAV-003"
+   ],
+   "node": "tests/test_nav.py::test_breadcrumbs"
+  },
+  "T-NAV-003-FUNC-004": {
+   "features": [
+    "F-NAV-003"
+   ],
+   "node": "tests/test_nav.py::test_breadcrumbs"
+  },
+  "T-NAV-004-FUNC-001": {
+   "features": [
+    "F-NAV-004"
+   ],
+   "node": "tests/test_nav.py::test_footer_text"
+  },
+  "T-NAV-004-FUNC-002": {
+   "features": [
+    "F-NAV-004"
+   ],
+   "node": "tests/test_nav.py::test_footer_text_states"
+  },
+  "T-NAV-004-FUNC-003": {
+   "features": [
+    "F-NAV-004"
+   ],
+   "node": "tests/test_nav.py::test_footer_text_states"
+  },
+  "T-NAV-004-FUNC-004": {
+   "features": [
+    "F-NAV-004"
+   ],
+   "node": "tests/test_nav.py::test_footer_links"
+  },
+  "T-NAV-004-REG-001": {
+   "features": [
+    "F-NAV-004"
+   ],
+   "node": "tests/test_nav.py::test_footer_all_pages"
+  },
+  "T-NAV-005-FUNC-001": {
+   "features": [
+    "F-NAV-005"
+   ],
+   "node": "tests/test_nav.py::test_not_found"
+  },
+  "T-NAV-005-FUNC-002": {
+   "features": [
+    "F-NAV-005"
+   ],
+   "node": "tests/test_nav.py::test_not_found"
+  },
+  "T-NAV-005-FUNC-003": {
+   "features": [
+    "F-BREAD-003",
+    "F-NAV-005"
+   ],
+   "node": "tests/test_nav.py::test_not_found_unpublished"
+  },
+  "T-NAV-005-REG-001": {
+   "features": [
+    "F-NAV-005"
+   ],
+   "node": "tests/test_nav.py::test_not_found_page_html"
+  },
+  "T-NAV-006-FUNC-001": {
+   "features": [
+    "F-NAV-006"
+   ],
+   "node": "tests/test_nav.py::test_append_slash"
+  },
+  "T-NAV-006-FUNC-002": {
+   "features": [
+    "F-NAV-006"
+   ],
+   "node": "tests/test_nav.py::test_append_slash"
+  },
+  "T-NAV-007-FUNC-001": {
+   "features": [
+    "F-NAV-007"
+   ],
+   "node": "tests/test_nav.py::test_title"
+  },
+  "T-NAV-007-FUNC-002": {
+   "features": [
+    "F-NAV-007"
+   ],
+   "node": "tests/test_nav.py::test_title_seo"
+  },
+  "T-NAV-007-REG-001": {
+   "features": [
+    "F-NAV-007"
+   ],
+   "node": "tests/test_nav.py::test_title_all_pages"
+  },
+  "T-PAGE-001-FUNC-001": {
+   "features": [
+    "F-PAGE-001"
+   ],
+   "node": "tests/test_page.py::test_about"
+  },
+  "T-PAGE-001-REG-001": {
+   "features": [
+    "F-PAGE-001",
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_about_html"
+  },
+  "T-PAGE-002-FUNC-001": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_heading_block"
+  },
+  "T-PAGE-002-FUNC-002": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_heading_block"
+  },
+  "T-PAGE-002-FUNC-003": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_paragraph_block"
+  },
+  "T-PAGE-002-FUNC-004": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_image_block"
+  },
+  "T-PAGE-002-FUNC-005": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_image_block"
+  },
+  "T-PAGE-002-FUNC-006": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_quote_block"
+  },
+  "T-PAGE-002-FUNC-007": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_embed_block"
+  },
+  "T-PAGE-002-FUNC-008": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_heading_block"
+  },
+  "T-PAGE-002-FUNC-009": {
+   "features": [
+    "F-PAGE-002"
+   ],
+   "node": "tests/test_page.py::test_heading_block"
+  },
+  "T-SEARCH-001-FUNC-001": {
+   "features": [
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_results"
+  },
+  "T-SEARCH-001-FUNC-002": {
+   "features": [
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_results"
+  },
+  "T-SEARCH-001-FUNC-003": {
+   "features": [
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_results"
+  },
+  "T-SEARCH-001-FUNC-004": {
+   "features": [
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_results"
+  },
+  "T-SEARCH-001-FUNC-005": {
+   "features": [
+    "F-BREAD-001",
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_hides_unpublished"
+  },
+  "T-SEARCH-001-FUNC-006": {
+   "features": [
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_escapes"
+  },
+  "T-SEARCH-001-INT-001": {
+   "features": [
+    "F-BREAD-003",
+    "F-SEARCH-001"
+   ],
+   "node": "tests/test_search.py::test_search_follows_edit"
+  },
+  "T-SEARCH-001-REG-001": {
+   "features": [
+    "F-SEARCH-001",
+    "F-SEARCH-002"
+   ],
+   "node": "tests/test_search.py::test_search_html"
+  },
+  "T-SEARCH-002-FUNC-001": {
+   "features": [
+    "F-SEARCH-002"
+   ],
+   "node": "tests/test_search.py::test_search_empty"
+  },
+  "T-SEARCH-002-FUNC-002": {
+   "features": [
+    "F-SEARCH-002"
+   ],
+   "node": "tests/test_search.py::test_search_empty"
+  },
+  "T-SEARCH-002-FUNC-003": {
+   "features": [
+    "F-SEARCH-002"
+   ],
+   "node": "tests/test_search.py::test_search_no_results"
+  },
+  "T-SEARCH-003-FUNC-001": {
+   "features": [
+    "F-SEARCH-003"
+   ],
+   "node": "tests/test_search.py::test_search_pagination"
+  },
+  "T-SEARCH-003-FUNC-002": {
+   "features": [
+    "F-SEARCH-003"
+   ],
+   "node": "tests/test_search.py::test_search_pagination"
+  },
+  "T-SEARCH-003-FUNC-003": {
+   "features": [
+    "F-SEARCH-003"
+   ],
+   "node": "tests/test_search.py::test_search_pagination"
+  },
+  "T-SEARCH-003-FUNC-004": {
+   "features": [
+    "F-SEARCH-003"
+   ],
+   "node": "tests/test_search.py::test_search_pagination"
+  },
+  "T-SEARCH-003-FUNC-005": {
+   "features": [
+    "F-SEARCH-003"
+   ],
+   "node": "tests/test_search.py::test_search_pagination"
+  },
+  "T-SEARCH-003-FUNC-006": {
+   "features": [
+    "F-SEARCH-003"
+   ],
+   "node": "tests/test_search.py::test_search_no_page_links"
+  },
+  "T-SEARCH-004-FUNC-001": {
+   "features": [
+    "F-SEARCH-004"
+   ],
+   "node": "tests/test_search.py::test_query_recorded"
+  },
+  "T-SEARCH-004-FUNC-002": {
+   "features": [
+    "F-SEARCH-004"
+   ],
+   "node": "tests/test_search.py::test_query_not_recorded_for_empty"
+  },
+  "T-SEARCH-004-FUNC-003": {
+   "features": [
+    "F-SEARCH-004"
+   ],
+   "node": "tests/test_search.py::test_query_recorded"
+  },
+  "T-SEO-001-FUNC-001": {
+   "features": [
+    "F-SEO-001"
+   ],
+   "node": "tests/test_search.py::test_sitemap"
+  },
+  "T-SEO-001-FUNC-002": {
+   "features": [
+    "F-SEO-001"
+   ],
+   "node": "tests/test_search.py::test_sitemap_excludes_unpublished"
+  },
+  "T-SEO-001-REG-001": {
+   "features": [
+    "F-SEO-001"
+   ],
+   "node": "tests/test_search.py::test_sitemap_locs"
+  }
+ },
+ "retired": []
+}

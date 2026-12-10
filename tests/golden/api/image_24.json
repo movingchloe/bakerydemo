@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 481,
+  "id": 24,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/24/",
+   "download_url": "/media/original_images/soda_bread.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Soda Bread",
+  "width": 733
+ },
+ "status": 200
+}

@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 800,
+  "id": 48,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/48/",
+   "download_url": "/media/original_images/Hofn.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Höfn from above",
+  "width": 1200
+ },
+ "status": 200
+}

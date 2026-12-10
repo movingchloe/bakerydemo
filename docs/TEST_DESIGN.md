@@ -2,7 +2,7 @@
 
 > 목적: 판을 올리기 전에 유저 · 외부 시스템이 보는 동작을 테스트로 고정하는 공통 기준을 정한다.
 > 기준: 커밋 `e6ce35a` · 2026-12-10
-> 상태: 설계 확정(1차). **테스트 코드 · 데이터 · 매핑 파일은 아직 없다**(구축은 FEATURE_CHECKLIST 다음 단계).
+> 상태: 구축 완료(2026-12-10, ROADMAP 1단계). 이 문서의 구조대로 `tests/` · `tools/`가 있다.
 > ID 규칙과 용어 사전은 [CLAUDE.md](../CLAUDE.md) §4가 원본이다. 여기서는 다시 정의하지 않는다.
 
 ---
@@ -30,26 +30,32 @@
 - 테스트 의존성은 `requirements/test.txt` 한 파일에 둔다. 원본 `.venv`에도 이 파일만 추가로 설치한다(`lock-2022.txt` 판은 건드리지 않는다).
 - `wagtail-factories`는 쓰지 않는다(Wagtail 판에 묶여 있어 두 판에서 같은 코드가 못 돈다).
 
-### 2.2 폴더 구조(예정)
+### 2.2 폴더 구조
 
 ```
+pytest.ini                 # DJANGO_SETTINGS_MODULE=tests.settings, 마커 등록
+requirements/test.txt      # 테스트 의존성(두 venv에 같은 판)
 tests/
-  conftest.py              # 공통 Fixture (전역)
+  settings.py              # dev 설정 + DB · 미디어 복사본 · locmem 메일 · DEBUG=False
+  conftest.py              # 공통 Fixture (전역) · 수집 결과 내보내기(harness용)
   support/
-    compat.py              # 판 차이 흡수: wagtail.core ↔ wagtail import, Query 위치 등
-    factories.py           # 도메인별 Factory
-    html.py                # HTML 정규화 · 추출 (BeautifulSoup)
-    asserts.py             # 공통 검증: assert_page_ok, assert_redirect, assert_json_subset …
-    golden.py              # 기대값 파일 읽기(쓰기는 수집 명령에서만)
+    compat.py              # 판 차이 흡수: wagtail.core ↔ wagtail, Query 위치, 임베드 캐시
+    cases.py               # 케이스 자료형 case(테스트 ID, 입력…, expect=, why=)
+    factories.py           # 도메인별 Factory(B 데이터)
+    html.py                # HTML 정규화(표준 html.parser) · 선택 도우미(BeautifulSoup)
+    asserts.py             # get · page · assert_redirect · assert_same_html · assert_same_json · public_urls
+    golden.py              # 기대값 읽기 · 비교(쓰기는 원본 환경 + 수집 명령에서만)
   golden/                  # 원본에서 수집한 기대값 (기준점 이후 수정 금지)
-    pages/<url-slug>.json  # 화면별 추출 결과
-    api/<endpoint>.json
-    data/counts.json
+    pages/<url>.json       # 화면 전체 정규화 토큰(54개)
+    api/<이름>.json        # API 응답 전체(76개)
+    data/ · nav/ · blog/ · search/ · seo/ · admin/
   feature_map.json         # 기능–코드–테스트 매핑 (§5)
-  test_<domain>.py         # 예: test_bread.py, test_search.py — 파일 하나 = DOMAIN 하나
+  test_nav.py test_home.py test_bread.py test_loc.py test_blog.py
+  test_page.py(GALLERY · PAGE) test_form.py test_search.py(SEARCH · SEO) test_api.py
+  test_data.py(DATA · ADMIN · ENV)
 tools/
-  harness.py               # 검사 · 선별 실행 (§6)
-  collect_golden.py        # 원본에서 기대값 수집 (기준점 전에 한 번)
+  harness.py               # check · sync · affected · run (§6)
+  collect_golden.py        # 원본에서 기대값 수집 + 재현 확인 (기준점 전에만)
 ```
 
 ### 2.3 compat 규칙
@@ -158,7 +164,8 @@ JSON으로 둔다(두 Python 판 모두 표준 라이브러리로 읽는다).
 
 | 명령 | 하는 일 | 실패 조건 |
 |---|---|---|
-| `harness.py check` | 매핑 검사 | ID 형식 위반 · ID 중복 · `retired` ID 재사용 · 마커는 있는데 매핑 없음(또는 반대) · 존재하지 않는 기능/파일 참조 · 기능에 테스트 0개 · golden 파일이 기준점 태그 이후 바뀜 · 테스트 본문에 Given/When/Then 없음 |
+| `harness.py check` | 매핑 검사 | ID 형식 · 사전 위반 · ID 중복 · `retired` ID 재사용 · 테스트 ID의 주 기능이 마커에 없음 · 마커는 있는데 매핑 없음(또는 반대) · 존재하지 않는 기능/파일 참조 · 기능에 테스트 0개 · 명세(FEATURE_CHECKLIST)와 기능 · 테스트 ID 불일치 · 테스트 본문에 Given/Then 없음 · **기준점 태그 뒤 금지 변경**(golden · 테스트 파일 · 명세 · `html.py` · `compat.py` · `cases.py` · `golden.py` · `templates/` · `static/`) |
+| `harness.py sync` | 코드의 `@pytest.mark.feature` 마커 → 매핑의 `tests` 갱신 | - |
 | `harness.py affected [--base <ref>]` | `git diff --name-only <ref>` → 파일 → 기능(+`depends_on` 역추적) → 테스트 노드 | - |
 | `harness.py run --affected` | 위 노드만 pytest로 실행 | 테스트 실패 |
 | `harness.py run --all` | 전체 회귀 | 테스트 실패 |

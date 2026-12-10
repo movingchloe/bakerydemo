@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 669,
+  "id": 22,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/22/",
+   "download_url": "/media/original_images/Bedouins_making_bread.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Bedouins",
+  "width": 1000
+ },
+ "status": 200
+}

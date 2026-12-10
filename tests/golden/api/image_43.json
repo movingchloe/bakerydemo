@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 683,
+  "id": 43,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/43/",
+   "download_url": "/media/original_images/bostoncream.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Boston Cream Pie",
+  "width": 1024
+ },
+ "status": 200
+}

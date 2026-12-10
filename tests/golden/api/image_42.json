@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 678,
+  "id": 42,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/42/",
+   "download_url": "/media/original_images/bakingsoda.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Baking Soda",
+  "width": 1024
+ },
+ "status": 200
+}

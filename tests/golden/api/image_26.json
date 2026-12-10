@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 800,
+  "id": 26,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/26/",
+   "download_url": "/media/original_images/Anadama_bread_1.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Anadama_bread",
+  "width": 1200
+ },
+ "status": 200
+}

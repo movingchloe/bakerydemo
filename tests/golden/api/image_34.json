@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 640,
+  "id": 34,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/34/",
+   "download_url": "/media/original_images/Bean-jam-bunanpankatori-cityjapan.JPG",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Bunanpankatori",
+  "width": 800
+ },
+ "status": 200
+}

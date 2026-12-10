@@ -108,6 +108,7 @@ P1→P2→P4 순서로 막힌다: 보안 때문에 올려야 하고(P1), 하나�
 | Q-8 | 태그 링크가 끝 슬래시 없이 나가(`/blog/tags/baking`) 301을 한 번 거친다. 태그 주소는 대소문자를 가린다(`BAKING` → 안내 + 목록으로) | `blog/models.py:110-121` | [확인] 동작은 정상 |
 | Q-9 | 안내 메시지(없는 태그)는 세션에 남아 **다음에 그려지는 화면**에 나온다 | Django messages | [확인] 테스트끼리 세션을 공유하지 않게 한다 |
 | Q-10 | 메뉴에 하위 메뉴가 있으면 `<a>` 안에 `<a>`가 들어간다(지금 데이터에는 하위 메뉴가 없어 드러나지 않는다) | `tags/top_menu.html` | [버그의심] |
+| Q-11 | 원본에 마이그레이션이 하나 빠져 있다: `makemigrations --check`가 `blog.BlogPageTag.tag` 변경(taggit 2.x의 related_name)을 낸다 | `blog/models.py:42` | [확인] 2026-12-10. `T-ENV-002-FUNC-002`는 새 판에서만 검사(`target_only`) |
 
 ---
 

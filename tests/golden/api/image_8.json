@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 282,
+  "id": 8,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/8/",
+   "download_url": "/media/original_images/roberta_johnson.jpeg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Roberta Johnson",
+  "width": 300
+ },
+ "status": 200
+}

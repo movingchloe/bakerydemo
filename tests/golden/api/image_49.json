@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 800,
+  "id": 49,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/49/",
+   "download_url": "/media/original_images/Akranes.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Akranes",
+  "width": 1200
+ },
+ "status": 200
+}

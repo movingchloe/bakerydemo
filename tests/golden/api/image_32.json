@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 1078,
+  "id": 32,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/32/",
+   "download_url": "/media/original_images/Bammies.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Bammies",
+  "width": 1200
+ },
+ "status": 200
+}

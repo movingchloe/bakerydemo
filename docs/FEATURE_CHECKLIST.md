@@ -2,7 +2,7 @@
 
 > 목적: 유저 · 외부 시스템 · 편집자가 쓰는 기능을 빠짐없이 기능 ID로 고정하고, 기능마다 검증 목적 · 데이터 구축 흐름 · 커버리지 케이스를 정한다. 테스트는 이 문서를 그대로 코드로 옮긴다.
 > 기준: 커밋 `e6ce35a`(`legacy-start`) · 원본 `.venv` · 원본 DB **복사본**에 Django 테스트 클라이언트로 요청해 실측(2026-12-10). 원본 DB · 소스는 건드리지 않았다.
-> 상태: 확정(1차). 테스트 코드 · 테스트 데이터 · `feature_map.json`은 아직 없다. ID 규칙은 [CLAUDE.md](../CLAUDE.md) §4, 테스트 기준은 [TEST_DESIGN.md](TEST_DESIGN.md), 의심 동작 Q-n · 결정 D-n은 [CONTEXT.md](CONTEXT.md)가 원본이다.
+> 상태: 확정(2차, 2026-12-10 ROADMAP 1단계에서 테스트로 옮기며 [미확인]을 실측값으로 확정). 테스트 199개 · `tests/feature_map.json` · golden이 이 문서와 맞춰져 있다(`harness.py check`). ID 규칙은 [CLAUDE.md](../CLAUDE.md) §4, 테스트 기준은 [TEST_DESIGN.md](TEST_DESIGN.md), 의심 동작 Q-n · 결정 D-n은 [CONTEXT.md](CONTEXT.md)가 원본이다.
 
 ---
 
@@ -12,7 +12,8 @@
 - 각 기능은 **요약 표**(목적 · 사전 조건 · 입력 · 실행 행동 · 기대 결과 · 데이터 · 구축 흐름 · 코드 · 연계 · 표시)와 **커버리지 표**(예정 테스트 ID · 종류 · 입력 → 기대 · 근거)로 되어 있다.
 - 데이터 원천: **A** = 원본 DB 복사본(원본과 비교), **B** = 빈 DB + Factory(원본에 없는 조건). TEST_DESIGN §3.
 - 커버리지 종류 약어: 정상 · 경계 · 경계−(직전) · 경계+(직후) · 비정상 · 누락 · 권한 · 상태(비공개 · 빈 목록 · 연결 없음).
-- 표시: **[확인]** 실측 · 코드로 확인 / **[미확인]** 아직 실행해 보지 않음(테스트 구축 때 golden 수집으로 확정) / **[버그의심]** 원본 그대로 고정하고 고치지 않음.
+- 표시: **[확인]** 실측 · 코드로 확인 / **[버그의심]** 원본 그대로 고정하고 고치지 않음. (1단계에서 [미확인]은 모두 실측으로 바꿨다)
+- 「공개 페이지」는 서비스되는 30개(트리 루트 Page 1개는 URL이 없어 제외)다. DB의 페이지 수 31은 루트를 포함한 값이다.
 - 「기대」가 golden이면 기준점 전에 `tools/collect_golden.py`가 원본에서 뽑은 값이다. 이 문서에 적은 값은 그 값의 실측 예시다.
 
 ## 1. 기능 지도
@@ -20,7 +21,7 @@
 | 기능 ID | 기능 | 누가 · 어디서 | TYPE | 데이터 | 표시 |
 |---|---|---|---|---|---|
 | F-NAV-001 | 상단 메뉴 | 유저 · 모든 화면 | FUNC · REG | A · B | [확인] |
-| F-NAV-002 | ☰ 모바일 메뉴 접기 · 펴기 | 유저 · 좁은 창 | UI | A | [확인] 마크업 / [미확인] 브라우저 |
+| F-NAV-002 | ☰ 모바일 메뉴 접기 · 펴기 | 유저 · 좁은 창 | FUNC · UI | A | [확인] 마크업 / 브라우저는 미실행(D-5) |
 | F-NAV-003 | 빵 부스러기 | 유저 · 홈 아닌 화면 | FUNC · REG | A | [확인] |
 | F-NAV-004 | 푸터(소셜 링크 · 푸터 문구) | 유저 · 모든 화면 | FUNC · REG | A · B | [확인] |
 | F-NAV-005 | 없는 주소 → 404 화면 | 유저 | FUNC | A | [확인] |
@@ -58,11 +59,11 @@
 | F-API-005 | 문서 API | 외부 시스템 · `/api/v2/documents/` | FUNC · REG | A | [확인] |
 | F-DATA-001 | 테이블별 데이터 수 보존 | 시스템 · DB | REG | A | [확인] |
 | F-DATA-002 | 페이지 트리 · URL · 공개 상태 보존 | 시스템 · DB | REG | A | [확인] |
-| F-DATA-003 | 이미지 원본 파일 제공 | 유저 · 외부 · `/media/…` | FUNC · REG | A | [미확인] |
+| F-DATA-003 | 이미지 원본 파일 제공 | 유저 · 외부 · `/media/…` | FUNC | A | [확인] |
 | F-ADMIN-001 | 편집자 화면 로그인 요구 | 편집자 · `/admin/` | FUNC | A | [확인] |
-| F-ADMIN-002 | 편집자 화면 기본 진입(스모크) | 편집자 · `/admin/…` | FUNC | A · B | [미확인] · D-1 |
+| F-ADMIN-002 | 편집자 화면 기본 진입(스모크) | 편집자 · `/admin/…` | FUNC | A · B | [확인] · D-1 보전 |
 | F-ENV-001 | 목표 판 설치 | 시스템 | FUNC | - | 업그레이드 후에만 통과 |
-| F-ENV-002 | 설정 검사 · 마이그레이션 무오류 | 시스템 | FUNC | A | [미확인] |
+| F-ENV-002 | 설정 검사 · 마이그레이션 무오류 | 시스템 | FUNC | A | [확인] · Q-11 |
 
 합계 44개(유저 화면 31 · 외부 API 5 · 데이터 3 · 편집자 2 · 환경 2 · 시스템 1).
 
@@ -82,12 +83,12 @@
 | 검색어 기록 | 3건(chocolate · london · circus) |
 | 본문 블록(fixture 기준) | paragraph 24 · image 9 · heading 3 · block_quote 1 · embed 0 |
 
-A 구축 흐름: 원본 `bakerydemodb` → 복사 → (업그레이드 뒤) `migrate` → 미디어 폴더 복사본을 `MEDIA_ROOT`로 → `update_index`. 읽기 전용으로 쓰고, 쓰는 테스트(폼 제출 · 검색어 기록)는 트랜잭션 롤백 안에서만 쓴다.
+A 구축 흐름: 원본 `bakerydemodb` → 복사 → `migrate`(원본 판에선 할 일 없음) → 미디어 폴더 복사본을 `MEDIA_ROOT`로 → `update_index`. 모든 테스트가 트랜잭션 안에서 돌고 롤백된다.
 
 ### 2.2 원천 B — Factory 목록과 의존 관계
 
 ```
-empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
+site_b (Fixture: 루트 Page → 새 HomePage → 사이트 b.testserver — A와 같은 DB, 롤백)
  ├─ BreadsIndexFactory ── BreadPageFactory ─┬─ CountryFactory      (get_or_create: name)
  │                                          ├─ BreadTypeFactory    (get_or_create: title)
  │                                          └─ BreadIngredientFactory* (옵션: ingredients=[…])
@@ -114,7 +115,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 ### 2.3 공통 데이터 구축 흐름
 
 ```
-① 초기 상태: settings_isolated(메일 locmem · MEDIA tmp · DEBUG=False) + (A: original_db | B: empty_site)
+① 초기 상태: tests/settings.py(메일 locmem · MEDIA 복사본 · DEBUG=False) + DB 복사본 + (B면 site_b)
 ② 사전 데이터: A면 없음 | B면 인덱스 → 자식 페이지 → 연관(원산지 · 저자 · 태그 · 영업시간 · 이미지)
 ③ 입력 구성: 케이스 표의 URL · 쿼리 · 폼 값 · 고정 시각
 ④ 기대 결과: A면 golden 파일 | B면 케이스 표의 기대값
@@ -147,14 +148,14 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-NAV-001-FUNC-002 | 정상(A) | `/breads/anpan/` → 「Breads」 항목만 `active` | 현재 URL 접두 규칙 |
 | T-NAV-001-FUNC-003 | 상태(B) | 메뉴 숨김 · 비공개 페이지 → 메뉴에 없다 | `live().in_menu()` |
 | T-NAV-001-FUNC-004 | 경계(B) | 메뉴 표시 페이지 0개 → `<ul>`이 비어 있고 화면은 200 | 빈 목록 |
-| T-NAV-001-REG-001 | 회귀(A) | 모든 공개 페이지 31개에서 메뉴 목록 = golden | 화면 전체 |
+| T-NAV-001-REG-001 | 회귀(A) | 공개 페이지 30개에서 메뉴(글자 · active) = golden | 화면 전체 |
 
 #### F-NAV-002 ☰ 모바일 메뉴 접기 · 펴기
 
 | 항목 | 내용 |
 |---|---|
 | 목적 | 좁은 창에서 메뉴를 접었다 편다 |
-| 사전 조건 | 창 너비 < 768px(Bootstrap 3 기준) [미확인: 정확한 기준폭은 UI 테스트에서 확정] |
+| 사전 조건 | 창 너비 < 768px(Bootstrap 3 기준) — 브라우저 확인은 미실행(D-5) |
 | 입력 | ☰ 버튼(`.navbar-toggle`, `data-target="#main-navigation"`) 클릭 |
 | 실행 행동 | 처음 열기 → 클릭 → 다시 클릭 |
 | 기대 결과 | 처음엔 메뉴가 안 보인다 → 클릭하면 보이고 `aria-expanded="true"` → 다시 클릭하면 접힌다 |
@@ -162,7 +163,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | 구축 흐름 | 브라우저 테스트는 미실행(D-5). 마크업(`T-NAV-002-FUNC-001`)과 템플릿 · `static/js` 무변경(D-3 · D-4)으로 지킨다 |
 | 코드 | `includes/header.html` · `base.html:42-43`(jQuery · bootstrap.js) · `static/js/` |
 | 연계 | D-4(JS 교체 여부) |
-| 표시 | [확인] 마크업 / [미확인] 브라우저 동작 |
+| 표시 | [확인] 마크업 · JS 파일 / 브라우저 동작은 미실행(D-5) |
 
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
@@ -207,7 +208,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-NAV-004-FUNC-002 | 누락(B) | FooterText 0건 → `.copyright` 빈 문자열, 화면 200 | `first() is None` 분기 |
 | T-NAV-004-FUNC-003 | 경계+(B) | 2건 → 첫 건(id 순)만 | `first()` |
 | T-NAV-004-FUNC-004 | 정상(A) | 소셜 링크 3개 href | 실측 |
-| T-NAV-004-REG-001 | 회귀(A) | 공개 페이지 31개 모두 같은 푸터 문구 | INT-6 |
+| T-NAV-004-REG-001 | 회귀(A) | 공개 페이지 30개 모두 같은 푸터 문구 | INT-6 |
 
 #### F-NAV-005 없는 주소 → 404
 
@@ -221,7 +222,8 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 |---|---|---|---|
 | T-NAV-005-FUNC-001 | 비정상 | `/nope/` → 404 + 문구 | 실측 |
 | T-NAV-005-FUNC-002 | 비정상 | `/breads/nope/` → 404 | 실측(깊은 경로) |
-| T-NAV-005-FUNC-003 | 상태(B) | 비공개 빵 상세 → 404 | 공개 상태 |
+| T-NAV-005-FUNC-003 | 상태(A) | 비공개로 바꾼 빵 상세 → 404 | 공개 상태 |
+| T-NAV-005-REG-001 | 회귀(A) | 404 화면 전체 = golden | D-3 |
 
 #### F-NAV-006 끝 슬래시 보정
 
@@ -236,7 +238,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 
 | 항목 | 내용 |
 |---|---|
-| 기대 결과 | `<title>` 안 글자(공백 정리 후) = `Wagtail demo bakery` + (`seo_title`이 있으면 그것, 없으면 `title`). 검색 화면은 `Search` / 결과가 있으면 `Search results` [미확인: 접두 포함 여부는 golden으로 확정] |
+| 기대 결과 | `<title>` 안 글자(공백 정리 후) = `Wagtail demo bakery` + (`seo_title`이 있으면 그것, 없으면 `title`). 검색 화면 제목은 `T-SEARCH-001-REG-001`(화면 전체)이 지킨다 |
 | 코드 | `includes/head.html:11-22` · `search/search_results.html:3` |
 | 구축 흐름 | A / B: `seo_title` 있는 페이지 1개 |
 
@@ -244,7 +246,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 |---|---|---|---|
 | T-NAV-007-FUNC-001 | 정상(A) | `/` → `Wagtail demo bakery Home` | 실측 |
 | T-NAV-007-FUNC-002 | 정상(B) | `seo_title="SEO X"` → 제목에 `SEO X`, `title` 아님 | 분기 |
-| T-NAV-007-REG-001 | 회귀(A) | 공개 페이지 31개 제목 = golden | |
+| T-NAV-007-REG-001 | 회귀(A) | 공개 페이지 30개 제목 = golden | |
 
 ### HOME — 홈 `/`
 
@@ -254,14 +256,15 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 |---|---|
 | 기대 결과 | `h1 Welcome to the Wagtail Bakery!`, 소개 문구(`.home-hero p.lead`), CTA `Learn more about Wagtail` → `/about/`. CTA 링크가 비면 링크 없이 글자만. 배경 그림은 `fill-1920x600` 렌디션 |
 | 데이터 | HomePage(`hero_text` 필수, `hero_cta` 필수, `hero_cta_link` 선택, `image` 선택) |
-| 구축 흐름 | A / B: empty_site의 HomePage 값 재정의 |
+| 구축 흐름 | A / B: `site_b`의 HomePage 값 재정의 |
 | 코드 | `base/models.py:134-283` · `templates/base/home_page.html` |
 
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
 | T-HOME-001-FUNC-001 | 정상(A) | `/` → h1 · CTA href `/about/` | 실측 |
 | T-HOME-001-FUNC-002 | 누락(B) | `hero_cta_link=None` → CTA 글자만, `<a class=hero-cta-link>` 없음 | 템플릿 분기 |
-| T-HOME-001-FUNC-003 | 누락(B) | `image=None` → 화면 200 [미확인: 새 판에서 빈 이미지 태그 동작] | 회귀 위험 지점 |
+| T-HOME-001-FUNC-003 | 누락(B) | `image=None` → 화면 200, CTA 글자만 | [확인] 회귀 위험 지점 |
+| T-HOME-001-REG-001 | 회귀(A) | 홈 화면 전체 = golden(히어로 · 프로모 · 추천 섹션) | D-3 |
 
 #### F-HOME-002 프로모
 
@@ -313,6 +316,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-BREAD-001-FUNC-002 | 상태(B) | 비공개 1개 → 목록에 없다 | `live()` |
 | T-BREAD-001-FUNC-003 | 누락(B) | origin · type 없음 → 그 줄 없이 카드만 | `if` |
 | T-BREAD-001-FUNC-004 | 경계(B) | 빵 0개 → 카드 0, 화면 200 | 빈 목록 |
+| T-BREAD-001-REG-001 | 회귀(A) | 빵 목록 화면 전체 = golden | D-3 |
 
 #### F-BREAD-002 빵 목록 쪽 나눔
 
@@ -332,7 +336,8 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-BREAD-002-FUNC-006 | 경계 | 13 · `0` → 2쪽 · 1 | 0은 EmptyPage [확인: 원본 A에서 `0` → 마지막 쪽] |
 | T-BREAD-002-FUNC-007 | 누락 | 13 · `` → 1쪽 · 12 | 빈 값 |
 | T-BREAD-002-FUNC-008 | 경계 | 1 · 없음 → 쪽 줄 없음 | `paginator.count > 1` (Q-6) |
-| T-BREAD-002-FUNC-009 | 정상 | 13 · `1` → 2쪽 링크 href가 `?page=&page=2` | Q-6 원본 그대로 |
+| T-BREAD-002-FUNC-009 | 정상 | 13 · 1쪽 → 쪽 링크 href `?page=&page=2` + next `?page=2` | Q-6 원본 그대로 |
+| T-BREAD-002-FUNC-010 | 경계 | 11 · 없음 → 쪽 줄 `previous · 1 (current) · next` | Q-6: 쪽이 하나여도 나온다 |
 
 #### F-BREAD-003 빵 상세
 
@@ -365,6 +370,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-LOC-001-FUNC-001 | 정상(A) | 순서 · 6개 = 실측 | 비ASCII 제목(Höfn) 정렬 포함 |
 | T-LOC-001-FUNC-002 | 정상(A) | Akranes의 Map href `…?q=64.3214253,-22.0674947` | 실측 |
 | T-LOC-001-FUNC-003 | 상태 | 비공개 매장 → 목록에 없다 | `live()` (A 복사본에서 하나 unpublish, 롤백) |
+| T-LOC-001-REG-001 | 회귀(A) | 매장 목록 화면 전체 = golden | D-3 |
 
 #### F-LOC-002 매장 상세
 
@@ -419,8 +425,9 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 |---|---|---|---|
 | T-BLOG-001-FUNC-001 | 정상(A) | 순서 = 실측 | |
 | T-BLOG-001-FUNC-002 | 정상(A) | 「The Joy of (Baking) Soda」 저자 `Lightnin' Hopkins, Roberta Johnson` | 다중 저자 |
-| T-BLOG-001-FUNC-003 | 누락(B) | `date_published=None` → 날짜 · `by` 없음, 정렬에서 위치 = golden(B) [미확인: NULL 정렬은 DB 따라 다름 → SQLite 기준으로 고정] | |
-| T-BLOG-001-FUNC-004 | 경계(B) | 글 0개 → 「없음」 분기 문구, 화면 200 | `{% else %}` |
+| T-BLOG-001-FUNC-003 | 누락(B) | `date_published=None` → 두 글 모두 나오고, 정렬 위치 = golden(SQLite 기준) | NULL 정렬 |
+| T-BLOG-001-FUNC-004 | 경계(B) | 글 0개 → 「없음」 분기 문구 = golden, 화면 200 | `{% else %}` |
+| T-BLOG-001-REG-001 | 회귀(A) | 블로그 목록 화면 전체 = golden | D-3 |
 
 #### F-BLOG-002 태그 모음
 
@@ -443,6 +450,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-BLOG-003-FUNC-001 | 정상(A) | `/blog/tags/baking/` → 200, `Viewing all blog posts by baking`, 글 1개(The Greatest Thing Since Sliced Bread) | 실측 |
 | T-BLOG-003-FUNC-002 | 정상(A) | `/blog/tags/yeast/` → 3개, 트리 순 = golden | 정렬 지정 없음 → 트리 순 |
 | T-BLOG-003-FUNC-003 | 정상(A) | `/blog/tags/baking` → 301 `/blog/tags/baking/` | Q-8 실측 |
+| T-BLOG-003-REG-001 | 회귀(A) | `/blog/tags/yeast/` 화면 전체 = golden | D-3 |
 
 코드 `blog/models.py:181-198`(RoutablePage 라우트). 표시 [확인].
 
@@ -455,6 +463,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-BLOG-004-FUNC-002 | 누락 | `/blog/tags/` → 302 `/blog/`, 메시지 없음 | 실측 |
 | T-BLOG-004-FUNC-003 | 비정상 | `/blog/tags/BAKING/` → 302 + 메시지(대소문자 구분) | 실측 |
 | T-BLOG-004-FUNC-004 | 비정상 | `/blog/tags/a b/` → 404 | 라우트 정규식 `[\w-]+` 실측 |
+| T-BLOG-004-REG-001 | 회귀(A) | 안내 메시지가 있는 블로그 목록 화면 전체 = golden | D-3 |
 
 #### F-BLOG-005 블로그 글 상세
 
@@ -484,8 +493,10 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
 | T-GALLERY-001-FUNC-001 | 정상(A) | 11장 · 캡션 = golden | 실측 |
-| T-GALLERY-001-FUNC-002 | 누락(B) | 컬렉션 미지정 → [미확인: `collection=None` 필터 결과] 화면 200 | 구축 때 원본 동작 수집 |
+| T-GALLERY-001-FUNC-002 | 누락(B) | 컬렉션 미지정 → 그림 0, 화면 200 | [확인] |
 | T-GALLERY-001-FUNC-003 | 경계(B) | 빈 컬렉션 → 그림 0, 화면 200 | |
+| T-GALLERY-001-FUNC-004 | 정상(B) | 그림 2장인 컬렉션 → 2장 | |
+| T-GALLERY-001-REG-001 | 회귀(A) | 갤러리 화면 전체 = golden | D-3 |
 
 ### PAGE — 일반 페이지 · 본문 블록
 
@@ -493,7 +504,8 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
-| T-PAGE-001-FUNC-001 | 정상(A) | `/about/` → 200, `h1 About`, 본문 블록 = golden | 실측 |
+| T-PAGE-001-FUNC-001 | 정상(A) | `/about/` → 200, `h1 About` | 실측 |
+| T-PAGE-001-REG-001 | 회귀(A) | About 화면 전체(본문 블록 포함) = golden | D-3 |
 
 코드 `base/models.py:106-131` · `base/standard_page.html` · `base/include/header.html`.
 
@@ -508,11 +520,13 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 
 | 예정 테스트 ID | 종류 | 입력(StandardPage body) → 기대 | 근거 |
 |---|---|---|---|
-| T-PAGE-002-FUNC-001 | 정상 | heading `size=h2/h3/h4` → 해당 태그 | parametrize 3건 |
-| T-PAGE-002-FUNC-002 | 누락 | heading `size` 빈 값 → 기본 태그 = golden(B) | 선택값 없음 |
+| T-PAGE-002-FUNC-001 | 정상 | heading `size=h2` → `h2` | |
+| T-PAGE-002-FUNC-008 | 정상 | heading `size=h3` → `h3` | |
+| T-PAGE-002-FUNC-009 | 정상 | heading `size=h4` → `h4` | |
+| T-PAGE-002-FUNC-002 | 누락 | heading `size` 빈 값 → 아무 태그도 그리지 않는다 | [확인] 템플릿에 else 없음 |
 | T-PAGE-002-FUNC-003 | 정상 | paragraph `<p><b>x</b></p>` → 굵은 글자 그대로 | |
 | T-PAGE-002-FUNC-004 | 정상 | image + caption + attribution → 그림 · 두 글자 | |
-| T-PAGE-002-FUNC-005 | 누락 | image만(캡션 없음) → 그림만 | |
+| T-PAGE-002-FUNC-005 | 누락 | image만(캡션 없음) → 그림 + 캡션 줄은 구분자 `-`만 | [확인] `{{caption}} - {{attribution}}` |
 | T-PAGE-002-FUNC-006 | 정상 | block_quote(text, attribute_name) → 인용문 · 인용자 | |
 | T-PAGE-002-FUNC-007 | 정상 | embed(가짜 oEmbed) → 임베드 HTML | 외부 호출 금지 |
 
@@ -527,8 +541,9 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
-| T-FORM-001-FUNC-001 | 정상(A) | 필드 이름 · 종류 · 순서 · 필수 = 위 | 실측 |
+| T-FORM-001-FUNC-001 | 정상(A) | 필드 이름 · 종류 · 순서 · `required` 속성 = 위. 단 `purpose`(select)에는 `required` 속성이 없다(서버 검증만) | 실측 |
 | T-FORM-001-FUNC-002 | 정상(A) | purpose 옵션 3개 | 실측 |
+| T-FORM-001-REG-001 | 회귀(A) | 문의 폼 화면 전체 = golden(CSRF 값만 정규화) | D-3 |
 
 #### F-FORM-002 문의 보내기(정상)
 
@@ -545,8 +560,9 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-FORM-002-FUNC-001 | 정상 | 위 입력 → 감사 화면 문구 | 실측 |
 | T-FORM-002-INT-001 | 정상 | 같은 제출 → 제출 저장 +1 · 메일 1통 내용 = 위 | 화면 ↔ 메일 ↔ 저장 |
 | T-FORM-002-FUNC-002 | 경계 | 각 필드 1글자 → 정상 처리 | 최소 길이 |
-| T-FORM-002-FUNC-003 | 경계 | subject 255자 → 정상 / 256자 → [미확인: singleline 최대 길이] | 구축 때 원본에서 수집 |
+| T-FORM-002-FUNC-003 | 경계 | subject 255자 → 정상 | singleline 최대 255 [확인] |
 | T-FORM-002-FUNC-004 | 정상 | 한글 · 이모지 본문 → 메일 본문에 그대로 | 인코딩 |
+| T-FORM-002-REG-001 | 회귀(A) | 감사 화면 전체 = golden | D-3 |
 
 #### F-FORM-003 문의 보내기(입력 오류)
 
@@ -557,6 +573,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-FORM-003-FUNC-003 | 비정상 | `purpose=Other`(목록 밖) → 저장 0 · 메일 0 | 선택지 검증 |
 | T-FORM-003-FUNC-004 | 누락 | subject만 빈 값 → 오류 문구 1개 | Q-5 |
 | T-FORM-003-FUNC-005 | 권한 | CSRF 토큰 없이 POST(`enforce_csrf_checks=True`) → 403 | Django CSRF |
+| T-FORM-003-FUNC-006 | 경계+ | subject 256자 → 저장 0, `Ensure this value has at most 255 characters (it has 256).` 보임 | subject 오류는 보인다(Q-5) |
 
 ### SEARCH — 검색
 
@@ -577,7 +594,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-SEARCH-001-FUNC-003 | 정상 | `anpan`(소문자) → Anpan | 대소문자 무시 |
 | T-SEARCH-001-FUNC-004 | 상태 | `gallery` · `contact` → 0개 | Q-3 |
 | T-SEARCH-001-FUNC-005 | 상태 | 빵 하나 unpublish 후 그 이름 → 0개 | INT-1 |
-| T-SEARCH-001-FUNC-006 | 비정상 | `<script>` → 결과 문구에 이스케이프되어 나온다 | XSS 방어 [미확인] |
+| T-SEARCH-001-FUNC-006 | 비정상 | `<script>alert(1)</script>` → 날 태그가 화면에 없다(결과가 없으면 검색어 자체를 안 보인다) | [확인] |
 | T-SEARCH-001-REG-001 | 회귀 | 검색어 20개 표(golden)의 결과 목록 | 판 올림 뒤 검색 엔진 차이 감지 |
 
 #### F-SEARCH-002 빈 검색어 · 결과 없음
@@ -601,7 +618,8 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | T-SEARCH-003-FUNC-002 | 경계+ | 11 · `2` → 1 | |
 | T-SEARCH-003-FUNC-003 | 비정상 | 21 · `x` → 10(1쪽) | PageNotAnInteger |
 | T-SEARCH-003-FUNC-004 | 비정상 | 21 · `99` → 1(3쪽) | EmptyPage |
-| T-SEARCH-003-FUNC-005 | 경계 | 0 · `2` → 0, 200 | 빈 결과 쪽 [미확인: 원본 `paginator.page(num_pages=1)`] |
+| T-SEARCH-003-FUNC-005 | 경계 | 0 · `2` → 0, 200 | 빈 결과 쪽 [확인] |
+| T-SEARCH-003-FUNC-006 | 상태 | 결과 11개 → 화면에 `page=` 링크 없음 | Q-7 |
 
 #### F-SEARCH-004 검색어 기록 (D-6)
 
@@ -609,6 +627,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 |---|---|---|---|
 | T-SEARCH-004-FUNC-001 | 정상 | `?q=london` → 검색어 `london`의 오늘 조회 수 +1 | `Query.get().add_hit()` |
 | T-SEARCH-004-FUNC-002 | 누락 | `?q=` → 기록 변화 없음 | |
+| T-SEARCH-004-FUNC-003 | 정상 | 처음 쓰는 검색어 `Brand New Term` → 소문자로 기록 1 | |
 
 판 올림 뒤 위치가 `wagtail.contrib.search_promotions`로 바뀐다 → 테스트는 compat을 거쳐 조회한다.
 
@@ -657,7 +676,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
 | T-API-003-FUNC-001 | 정상 | `/api/v2/pages/find/?html_path=/breads/anpan/` → 302 `http://127.0.0.1:8000/api/v2/pages/35/` | 실측 |
-| T-API-003-FUNC-002 | 비정상 | 없는 경로 → 404 [미확인] | |
+| T-API-003-FUNC-002 | 비정상 | 없는 경로 → 404 | [확인] |
 
 #### F-API-004 이미지
 
@@ -686,26 +705,31 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 
 | 예정 테스트 ID | 종류 | 기대 | 근거 |
 |---|---|---|---|
-| T-DATA-002-REG-001 | 회귀 | 31개 `(url_path, 종류, live, show_in_menus, depth)` = golden | CONTEXT §1.2 · 실측 |
+| T-DATA-002-REG-001 | 회귀 | 페이지 31개(루트 포함) `(url_path, 종류, live, show_in_menus, depth)` = golden | CONTEXT §1.2 · 실측 |
 | T-DATA-002-REG-002 | 회귀 | 페이지별 본문 블록 종류 · 순서 = golden | StreamField 이관 검증 |
 
 #### F-DATA-003 이미지 원본 파일 제공
 
 | 예정 테스트 ID | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|
-| T-DATA-003-FUNC-001 | 정상 | 이미지 37개의 원본 파일이 `MEDIA_ROOT`에 있다 | [미확인] |
-| T-DATA-003-FUNC-002 | 정상 | API `download_url`을 GET → 200(DEBUG 정적 제공) | [미확인] |
+| T-DATA-003-FUNC-001 | 정상 | 이미지 37개의 원본 파일이 `MEDIA_ROOT`에 있다 | [확인] |
+| T-DATA-003-FUNC-002 | 정상 | API `download_url` 37개가 가리키는 파일이 `MEDIA_ROOT`에 있다 | 미디어 제공은 DEBUG 전용이라 HTTP 대신 파일로 확인 |
 
 ### ADMIN — 편집자 화면 (D-1)
 
 | 예정 테스트 ID | 기능 | 종류 | 입력 → 기대 | 근거 |
 |---|---|---|---|---|
 | T-ADMIN-001-FUNC-001 | F-ADMIN-001 | 권한 | 로그인 없이 `/admin/` → 302 `/admin/login/?next=/admin/` | 실측 |
-| T-ADMIN-001-FUNC-002 | F-ADMIN-001 | 권한 | 로그인 없이 `/django-admin/` → 302 로그인 | [미확인] |
-| T-ADMIN-002-FUNC-001 | F-ADMIN-002 | 정상 | 슈퍼유저(B) 로그인 → `/admin/` 200 | D-1 확정 뒤 |
+| T-ADMIN-001-FUNC-002 | F-ADMIN-001 | 권한 | 로그인 없이 `/django-admin/` → 302 `/django-admin/login/?next=/django-admin/` | [확인] |
+| T-ADMIN-002-FUNC-001 | F-ADMIN-002 | 정상 | 슈퍼유저 로그인 → `/admin/` 200 | D-1 보전 |
 | T-ADMIN-002-FUNC-002 | F-ADMIN-002 | 정상 | 페이지 탐색기(홈 하위) 200, 자식 6개 표시 | D-1 |
-| T-ADMIN-002-FUNC-003 | F-ADMIN-002 | 정상 | 빵 분류(원산지 · 종류 · 재료) · People · Footer 목록 화면 200 | modeladmin → 판 올림 뒤 위치가 바뀔 수 있어 「메뉴에서 찾아 들어가기」로 검증 |
-| T-ADMIN-002-FUNC-004 | F-ADMIN-002 | 권한 | 일반 사용자(관리 권한 없음) 로그인 → 접근 거부 | |
+| T-ADMIN-002-FUNC-003 | F-ADMIN-002 | 정상 | Anpan 편집 화면 200, 제목 값 `Anpan` | 패널 정의 변경 지점 |
+| T-ADMIN-002-FUNC-005 | F-ADMIN-002 | 정상 | `/admin/breads/country/` 200, Japan · France 보임 | modeladmin(판 올림 뒤에도 같은 주소) |
+| T-ADMIN-002-FUNC-006 | F-ADMIN-002 | 정상 | `/admin/breads/breadtype/` 200, Sweet bun · Flatbread 보임 | 〃 |
+| T-ADMIN-002-FUNC-007 | F-ADMIN-002 | 정상 | `/admin/breads/breadingredient/` 200 | 〃 |
+| T-ADMIN-002-FUNC-008 | F-ADMIN-002 | 정상 | `/admin/base/people/` 200, Roberta · Olivia 보임 | 〃 |
+| T-ADMIN-002-FUNC-009 | F-ADMIN-002 | 정상 | `/admin/base/footertext/` 200 | 〃 |
+| T-ADMIN-002-FUNC-004 | F-ADMIN-002 | 권한 | 일반 사용자(관리 권한 없음) 로그인 → 302 `/admin/login/?next=/admin/` | [확인] golden |
 
 ### ENV — 실행 환경
 
@@ -713,7 +737,7 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 |---|---|---|---|
 | T-ENV-001-FUNC-001 | F-ENV-001 | 파이썬 `3.12.*`, `wagtail 8.1.*`, `Django 6.*` | C1. **업그레이드 전에는 실패가 정상** → 마커 `target_only`로 원본 실행에서 제외하고 보고서에 「미실행(원본)」으로 적는다 |
 | T-ENV-002-FUNC-001 | F-ENV-002 | `manage.py check` 오류 0 | 두 판 공통 |
-| T-ENV-002-FUNC-002 | F-ENV-002 | `makemigrations --check --dry-run` 변경 없음 | 모델 ↔ 마이그레이션 일치 |
+| T-ENV-002-FUNC-002 | F-ENV-002 | `makemigrations --check --dry-run` 변경 없음 | 원본은 실패(Q-11) → `target_only`, 새 판에서 맞춘다 |
 | T-ENV-002-FUNC-003 | F-ENV-002 | 원본 DB 복사본에 `migrate` 성공 | 업그레이드 경로 |
 
 ---
@@ -727,8 +751,8 @@ empty_site (Fixture: 루트 Page → HomePage → 기본 Site)
 | INT-3 | 글의 태그 → 블로그 목록 태그 모음 → 태그별 보기가 같은 집합 | F-BLOG-002 · F-BLOG-003 · F-BLOG-005 | `T-BLOG-002-INT-001` | `get_tags` · `get_child_tags` · `get_posts` |
 | INT-4 | 문의 제출 → 감사 화면 + 저장 + 메일이 한 번에 | F-FORM-002 | `T-FORM-002-INT-001` | AbstractEmailForm |
 | INT-5 | 안내 메시지는 다음에 그려지는 화면에 한 번 나온다 | F-BLOG-004 · 모든 화면(`includes/messages.html`) | `T-BLOG-004-INT-001` | Q-9 |
-| INT-6 | 푸터 문구(스니펫) 하나가 모든 화면에 | F-NAV-004 | `T-NAV-004-REG-001`(31개 화면) | `get_footer_text` |
-| INT-7 | 콘텐츠를 고치면 검색 결과에 반영(색인 신호) | F-SEARCH-001 · F-BREAD-003 | `T-SEARCH-001-INT-001`: B에서 빵 제목 변경 + publish → 새 제목으로 검색됨 | Wagtail 색인 신호 [미확인: 테스트 DB에서 자동 반영 여부] |
+| INT-6 | 푸터 문구(스니펫) 하나가 모든 화면에 | F-NAV-004 | `T-NAV-004-REG-001`(30개 화면) | `get_footer_text` |
+| INT-7 | 콘텐츠를 고치면 검색 결과에 반영(색인 신호) | F-SEARCH-001 · F-BREAD-003 | `T-SEARCH-001-INT-001`: B에서 빵 제목 변경 + publish → 새 제목으로 검색됨 | Wagtail 색인 신호 [확인] 저장만으로 반영 |
 | INT-8 | 메뉴 · 빵 부스러기 · 사이트맵 · API `html_url`이 모두 같은 페이지 트리 · 사이트 설정에서 나온다 | F-NAV-001 · F-NAV-003 · F-SEO-001 · F-API-001 · F-DATA-002 | `T-DATA-002-INT-001`: API `html_url` 집합 = 사이트맵 `<loc>` 집합 | Site · Page 트리 |
 
 INT 테스트 ID는 각 연계의 **주 기능** 아래 번호를 쓰고, 마커에는 관련 기능을 모두 적는다(CLAUDE.md §4.1).
@@ -736,7 +760,7 @@ INT 테스트 ID는 각 연계의 **주 기능** 아래 번호를 쓰고, 마커
 ## 5. 의심 동작 · 확인 안 된 동작
 
 - 의심 동작 Q-1 ~ Q-10의 원본은 [CONTEXT.md §2.2](CONTEXT.md). 이 문서의 테스트는 **원본 동작 그대로** 고정한다(Q-1 화 · 목 closed, Q-5 오류 문구 없음, Q-6 쪽 줄 · 링크 모양 등).
-- [미확인] 항목(위 표에 표시한 곳)은 테스트 구축 1단계에서 원본으로 실행해 값을 정한 뒤 golden에 넣는다. 「테스트가 원본에서 실패」하면 기대값이 아니라 이 문서의 서술이 틀린 것이므로, 서술을 고치고 REVIEW_LOG에 적는다(기준점 **전**에만 허용).
+- 1단계에서 [미확인]을 모두 원본으로 실행해 확정했다(REVIEW_LOG 1단계). 기준점(`baseline-tests`) 뒤에는 이 문서를 바꾸지 않는다(`harness.py check`가 막는다).
 
 ## 6. 최종 검토
 

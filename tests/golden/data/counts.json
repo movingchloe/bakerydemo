@@ -1,0 +1,27 @@
+{
+ "blog_authors": 8,
+ "blog_tags": 12,
+ "bread_types": 18,
+ "countries": 25,
+ "documents": 0,
+ "footer_texts": 1,
+ "form_fields": 5,
+ "images": 37,
+ "images_by_collection": {
+  "Bakeries": 11,
+  "BreadPage Images": 13,
+  "Other": 7,
+  "Root": 6
+ },
+ "ingredients": 5,
+ "opening_hours": 42,
+ "pages": 31,
+ "pages_live": 31,
+ "people": 4,
+ "queries": {
+  "chocolate": 2,
+  "circus": 1,
+  "london": 1
+ },
+ "sites": 1
+}

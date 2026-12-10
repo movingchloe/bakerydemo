@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 750,
+  "id": 41,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/41/",
+   "download_url": "/media/original_images/sprint_crew.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Sprint Crew",
+  "width": 1000
+ },
+ "status": 200
+}

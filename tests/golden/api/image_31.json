@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 583,
+  "id": 31,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/31/",
+   "download_url": "/media/original_images/Baguette_de_pain_WikiCheese_Lausanne.jpg",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Baguette",
+  "width": 1200
+ },
+ "status": 200
+}

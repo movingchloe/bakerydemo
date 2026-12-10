@@ -11,8 +11,8 @@ Wagtail 예제 빵집 사이트를 유저 기능은 그대로 둔 채 2022년 �
 | [docs/TEST_DESIGN.md](docs/TEST_DESIGN.md) | 테스트 원칙 · 도구 · Fixture/Factory/Parameterized 기준 · 매핑 · 하네스 검사 | 있음 |
 | [docs/FEATURE_CHECKLIST.md](docs/FEATURE_CHECKLIST.md) | 기능 명세 44개(목적 · 사전 조건 · 입력 · 기대 결과 · 데이터 · 커버리지 케이스 · 예정 테스트 ID) · 연계 INT-n | 있음 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 5단계 작업 계획 · 단계 완료 조건 · 실패 처리 · 나눠 올리기 · REVIEW_LOG 양식 | 있음(아직 시작 전) |
-| docs/REVIEW_LOG.md | 단계별 리뷰 누적 기록(추가만) | ROADMAP 1단계에서 만든다 |
-| tests/feature_map.json | 기능–코드–테스트 매핑(기계용) | ROADMAP 1단계에서 만든다 |
+| [docs/REVIEW_LOG.md](docs/REVIEW_LOG.md) | 단계별 리뷰 누적 기록(추가만) | 있음 |
+| tests/feature_map.json | 기능–코드–테스트 매핑(기계용, tests는 `harness.py sync`가 만든다) | 있음 |
 
 작업을 시작하면 이 표의 「있음」 문서를 먼저 읽고, 지금 몇 단계인지 ROADMAP · REVIEW_LOG로 확인한다.
 
@@ -32,7 +32,11 @@ Wagtail 예제 빵집 사이트를 유저 기능은 그대로 둔 채 2022년 �
 | 원본 서버 | `.\.venv\Scripts\python.exe manage.py runserver 8040` → http://127.0.0.1:8040/ |
 | 원본 판 목록 | `.\.venv\Scripts\python.exe -c "import importlib.metadata as m; [print(d.metadata['Name'], d.version) for d in m.distributions()]"` (이 venv에는 pip이 없다) |
 | Django 셸 스크립트 | `.\.venv\Scripts\python.exe manage.py shell -c "exec(open('<파일>', encoding='utf-8').read())"` (PowerShell 파이프는 BOM이 붙어 실패한다) |
-| 테스트 · 하네스 | 아직 없다 — TEST_DESIGN §6에 예정된 `tools/harness.py check / affected / run` |
+| 테스트 설치(새 venv) | `py -3.12 ..\setup\kituv.py pip install -p <venv> -r requirements/test.txt` |
+| 매핑 검사 | `<venv>\Scripts\python.exe tools/harness.py check` (테스트를 고치면 먼저 `sync`) |
+| 영향 분석 · 선별 실행 | `… tools/harness.py affected --base <ref>` · `… run --affected --base <ref>` |
+| 전체 회귀 | `… tools/harness.py run --all` (무작위 순서, 약 1분) |
+| golden 수집(원본 · 기준점 전에만) | `.venv\Scripts\python.exe tools/collect_golden.py` |
 
 ## 4. 공통 ID 컨벤션
 

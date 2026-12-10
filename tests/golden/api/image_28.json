@@ -1,0 +1,15 @@
+{
+ "json": {
+  "height": 541,
+  "id": 28,
+  "meta": {
+   "detail_url": "http://127.0.0.1:8000/api/v2/images/28/",
+   "download_url": "/media/original_images/Appam_served_with_Coconut_Milk_in_Tamil_Nadu.JPG",
+   "tags": [],
+   "type": "wagtailimages.Image"
+  },
+  "title": "Appam",
+  "width": 1200
+ },
+ "status": 200
+}
